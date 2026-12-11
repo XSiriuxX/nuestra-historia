@@ -1,0 +1,54 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/cormorant-garamond";
+import "@fontsource-variable/jost";
+import "./globals.css";
+import { PAREJA } from "@/lib/pareja";
+import Proveedores from "@/components/Proveedores";
+import Navegacion from "@/components/Navegacion";
+
+export const metadata: Metadata = {
+  title: {
+    default: PAREJA.titulo,
+    template: `%s · ${PAREJA.titulo}`,
+  },
+  description: `${PAREJA.titulo} — ${PAREJA.subtitulo}`,
+  applicationName: PAREJA.titulo,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: PAREJA.titulo,
+  },
+  openGraph: {
+    title: PAREJA.titulo,
+    description: PAREJA.subtitulo,
+    type: "website",
+  },
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fffbf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#171012" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es" suppressHydrationWarning className="h-full">
+      <body className="min-h-full antialiased">
+        <Proveedores>
+          {/* Columna estrecha: pensada para movil, centrada en escritorio */}
+          <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
+            <main className="flex-1 pb-28">{children}</main>
+            <Navegacion />
+          </div>
+        </Proveedores>
+      </body>
+    </html>
+  );
+}

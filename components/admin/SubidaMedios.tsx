@@ -1,0 +1,183 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { toast } from "sonner";
+import { UploadCloud } from "lucide-react";
+import { supabaseNavegador } from "@/lib/supabase/client";
+import { Campo, Lista } from "./Campos";
+import type { Momento, Lugar } from "@/lib/types";
+
+type Estado = { nombre: string; progreso: number; error?: string };
+
+/** Lee ancho y alto antes de subir: evita que la galería dé saltos. */
+function medidas(archivo: File): Promise<{ ancho: number | null; alto: number | null }> {
+  return new Promise((resolver) => {
+    if (!archivo.type.startsWith("image/")) return resolver({ ancho: null, alto: null });
+    const img = new window.Image();
+    const url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      resolver({ ancho: img.naturalWidth, alto: img.naturalHeight });
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => {
+      resolver({ ancho: null, alto: null });
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+}
+
+function subirConProgreso(url: string, archivo: File, alAvanzar: (p: number) => void) {
+  return new Promise<void>((resolver, rechazar) => {
+    const peticion = new XMLHttpRequest();
+    peticion.open("PUT", url);
+    peticion.setRequestHeader("Content-Type", archivo.type);
+    peticion.upload.onprogress = (e) =>
+      e.lengthComputable && alAvanzar(Math.round((e.loaded / e.total) * 100));
+    peticion.onload = () =>
+      peticion.status >= 200 && peticion.status < 300
+        ? resolver()
+        : rechazar(new Error(`Error ${peticion.status} al subir a R2`));
+    peticion.onerror = () => rechazar(new Error("Fallo de red al subir a R2"));
+    peticion.send(archivo);
+  });
+}
+
+export default function SubidaMedios({
+  momentos,
+  lugares,
+}: {
+  momentos: Momento[];
+  lugares: Lugar[];
+}) {
+  const [momentId, setMomentId] = useState("");
+  const [placeId, setPlaceId] = useState("");
+  const [fecha, setFecha] = useState("");
+  const [estados, setEstados] = useState<Estado[]>([]);
+
+  const alSoltar = useCallback(
+    async (archivos: File[]) => {
+      const sb = supabaseNavegador();
+      if (!sb) return toast.error("Falta configurar Supabase");
+
+      setEstados(archivos.map((a) => ({ nombre: a.name, progreso: 0 })));
+
+      let bien = 0;
+      for (let i = 0; i < archivos.length; i++) {
+        const archivo = archivos[i];
+        try {
+          const r = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre: archivo.name, contentType: archivo.type }),
+          });
+          const datos = await r.json();
+          if (!r.ok) throw new Error(datos.error ?? "No se pudo firmar la subida");
+
+          await subirConProgreso(datos.url, archivo, (p) =>
+            setEstados((prev) => prev.map((e, j) => (j === i ? { ...e, progreso: p } : e))),
+          );
+
+          const { ancho, alto } = await medidas(archivo);
+
+          const { error } = await sb.from("media").insert({
+            url: datos.urlPublica,
+            clave: datos.clave,
+            tipo: archivo.type.startsWith("video/") ? "video" : "foto",
+            ancho,
+            alto,
+            fecha: fecha || null,
+            moment_id: momentId || null,
+            place_id: placeId || null,
+          });
+          if (error) throw new Error(error.message);
+
+          bien += 1;
+          setEstados((prev) => prev.map((e, j) => (j === i ? { ...e, progreso: 100 } : e)));
+        } catch (err) {
+          const mensaje = err instanceof Error ? err.message : "Error desconocido";
+          setEstados((prev) => prev.map((e, j) => (j === i ? { ...e, error: mensaje } : e)));
+        }
+      }
+
+      if (bien > 0) toast.success(`${bien} ${bien === 1 ? "archivo subido" : "archivos subidos"}`);
+      if (bien < archivos.length) toast.error("Algunos archivos fallaron");
+    },
+    [fecha, momentId, placeId],
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop: alSoltar,
+    accept: { "image/*": [], "video/*": [] },
+  });
+
+  return (
+    <div className="space-y-4">
+      <Campo etiqueta="Asignar a un momento (opcional)">
+        <Lista value={momentId} onChange={(e) => setMomentId(e.target.value)}>
+          <option value="">— ninguno —</option>
+          {momentos.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.fecha} · {m.titulo}
+            </option>
+          ))}
+        </Lista>
+      </Campo>
+
+      <Campo etiqueta="Asignar a un lugar (opcional)">
+        <Lista value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+          <option value="">— ninguno —</option>
+          {lugares.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.nombre}
+            </option>
+          ))}
+        </Lista>
+      </Campo>
+
+      <Campo etiqueta="Fecha de las fotos (opcional)">
+        <input
+          type="date"
+          value={fecha}
+          onChange={(e) => setFecha(e.target.value)}
+          className="w-full rounded-xl border border-borde bg-marfil px-3.5 py-2.5 text-[15px] text-tinta outline-none focus:border-rosa"
+        />
+      </Campo>
+
+      <div
+        {...getRootProps()}
+        className={`grid cursor-pointer place-items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+          isDragActive ? "border-rosa bg-rosa-suave/40" : "border-borde bg-arena/40"
+        }`}
+      >
+        <input {...getInputProps()} />
+        <UploadCloud size={26} className="text-rosa-profundo" aria-hidden />
+        <p className="text-sm font-medium text-tinta">Arrastra fotos y vídeos aquí</p>
+        <p className="text-xs text-tinta-suave">o toca para elegirlos</p>
+      </div>
+
+      {estados.length > 0 && (
+        <ul className="space-y-2">
+          {estados.map((e) => (
+            <li key={e.nombre} className="rounded-xl border border-borde bg-marfil px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate text-xs text-tinta">{e.nombre}</span>
+                <span className="shrink-0 text-xs text-tinta-suave">
+                  {e.error ? "error" : `${e.progreso}%`}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-arena">
+                <div
+                  className={`h-full rounded-full transition-all ${e.error ? "bg-red-400" : "bg-rosa"}`}
+                  style={{ width: `${e.error ? 100 : e.progreso}%` }}
+                />
+              </div>
+              {e.error && <p className="mt-1 text-[11px] text-red-500">{e.error}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------
+   Paleta: calida, rosas pasteles, elegante.
+   Cambia estos valores y cambia toda la app.
+--------------------------------------------------------------- */
+:root {
+  --crema: #fffbf7;
+  --marfil: #ffffff;
+  --arena: #f9f0e9;
+  --borde: #efe0d9;
+  --rosa: #e7a3ac;
+  --rosa-suave: #f8dee1;
+  --rosa-profundo: #c57f8a;
+  --durazno: #f3c6a6;
+  --oro: #c9a059;
+  --tinta: #483136;
+  --tinta-suave: #8d7277;
+  --sombra: 20 14 16;
+}
+
+.dark {
+  --crema: #171012;
+  --marfil: #20171a;
+  --arena: #2a1e21;
+  --borde: #3a2b2e;
+  --rosa: #e9aab2;
+  --rosa-suave: #3d2a2e;
+  --rosa-profundo: #f0bfc5;
+  --durazno: #e8bb9c;
+  --oro: #d9b878;
+  --tinta: #f6eae8;
+  --tinta-suave: #bda4a8;
+  --sombra: 0 0 0;
+}
+
+@theme inline {
+  --color-crema: var(--crema);
+  --color-marfil: var(--marfil);
+  --color-arena: var(--arena);
+  --color-borde: var(--borde);
+  --color-rosa: var(--rosa);
+  --color-rosa-suave: var(--rosa-suave);
+  --color-rosa-profundo: var(--rosa-profundo);
+  --color-durazno: var(--durazno);
+  --color-oro: var(--oro);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+
+  --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, serif;
+  --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl2: 1.75rem;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  background: var(--crema);
+}
+
+body {
+  background: var(--crema);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+/* Un grano muy suave sobre el fondo: quita el aspecto "plantilla". */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--rosa-suave);
+  color: var(--tinta);
+}
+
+@utility titulo {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+@utility capitular {
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+@utility tarjeta {
+  background: var(--marfil);
+  border: 1px solid var(--borde);
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgb(var(--sombra) / 0.04), 0 8px 24px -12px rgb(var(--sombra) / 0.12);
+}
+
+@utility borde-suave {
+  border: 1px solid var(--borde);
+}
+
+/* Scrollbar discreta en escritorio */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--borde);
+    border-radius: 999px;
+    border: 3px solid var(--crema);
+  }
+}
+
+/* El lightbox hereda la paleta */
+.yarl__container { background: rgba(23, 16, 18, 0.96) !important; }
+.yarl__slide_captions_container { background: transparent !important; }
+
+@keyframes brillo {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.esqueleto {
+  background: linear-gradient(90deg, var(--arena) 25%, var(--rosa-suave) 50%, var(--arena) 75%);
+  background-size: 200% 100%;
+  animation: brillo 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
