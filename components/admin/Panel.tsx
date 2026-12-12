@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Layers } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
@@ -63,6 +65,21 @@ export default function Panel({
             {p}
           </button>
         ))}
+      </div>
+
+      <div className="px-6 pb-5">
+        <Link
+          href="/admin/masiva"
+          className="flex items-center gap-3 rounded-2xl border border-rosa/40 bg-rosa-suave/50 px-4 py-3.5 transition-colors active:bg-rosa-suave"
+        >
+          <Layers size={18} className="shrink-0 text-rosa-profundo" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-tinta">Carga masiva</span>
+            <span className="block text-xs text-tinta-suave">
+              Cientos de fotos de una vez, comprimidas solas
+            </span>
+          </span>
+        </Link>
       </div>
 
       <div className="px-6">
