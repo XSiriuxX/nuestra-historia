@@ -176,8 +176,11 @@ supabase/schema.sql   la base de datos entera
 - La tabla `media` guarda solo URLs: las imágenes nunca entran en la base de datos.
 - Las políticas de seguridad dejan **leer a cualquiera con el enlace** y
   **escribir solo a quien inicie sesión**. Se puede compartir sin riesgo.
-- Supabase **pausa los proyectos gratuitos tras 7 días sin consultas**. Si va a
-  estar parada, añade un cron en Vercel que haga una consulta semanal.
+- Supabase **pausa los proyectos gratuitos tras 7 días sin consultas**. Ya hay un
+  cron en `vercel.json` que llama a `/api/cron/despertar` cada día a las 14:00 UTC
+  (09:00 en Lima) y hace una consulta mínima, así que el proyecto no se duerme.
+  Si quieres cerrar esa ruta, crea la variable `CRON_SECRET` en Vercel: la ruta
+  pasará a exigir la cabecera que Vercel envía y rechazará todo lo demás.
 - El mapa usa [OpenFreeMap](https://openfreemap.org), que no pide clave de API.
 - Exporta la base de datos a `.sql` de vez en cuando, y guarda los originales de
   las fotos en otro sitio: R2 es la copia que sirve la app, no el archivo maestro.
