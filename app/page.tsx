@@ -2,10 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
   getAjustes,
+  getConteos,
   getFotoDelDia,
   getHoyHaceAnios,
-  getLugares,
-  getMedios,
   getMomentos,
 } from "@/lib/datos";
 import {
@@ -29,20 +28,18 @@ import AjusteMovimiento from "@/components/AjusteMovimiento";
 export const dynamic = "force-dynamic";
 
 export default async function Inicio() {
-  const [ajustes, fotoDia, hoyHace, momentos, medios, lugares] = await Promise.all([
+  const [ajustes, fotoDia, hoyHace, momentos, conteos] = await Promise.all([
     getAjustes(),
     getFotoDelDia(),
     getHoyHaceAnios(),
     getMomentos(),
-    getMedios(),
-    getLugares(),
+    getConteos(),
   ]);
 
   const dias = diasJuntos(ajustes.fecha_inicio);
   const hoyEsHito = hitoDeHoy(ajustes.fecha_inicio);
   const siguiente = proximoHito(ajustes.fecha_inicio);
   const titulo = `${ajustes.nombre_a} & ${ajustes.nombre_b}`;
-  const visitados = lugares.filter((l) => l.visitado).length;
   const portada = ajustes.foto_portada ?? fotoDia?.url ?? null;
 
   return (
@@ -128,9 +125,9 @@ export default async function Inicio() {
       <section className="mt-10 px-6">
         <div className="grid grid-cols-3 gap-3">
           {[
-            { n: momentos.length, etiqueta: "momentos", href: "/historia" },
-            { n: medios.length, etiqueta: "recuerdos", href: "/galeria" },
-            { n: visitados, etiqueta: "lugares", href: "/mapa" },
+            { n: conteos.momentos, etiqueta: "momentos", href: "/historia" },
+            { n: conteos.medios, etiqueta: "recuerdos", href: "/galeria" },
+            { n: conteos.lugares, etiqueta: "lugares", href: "/mapa" },
           ].map((e, i) => (
             <Revelar key={e.etiqueta} retraso={i * 0.07}>
               <Link href={e.href} className="tarjeta block px-2 py-5 text-center">

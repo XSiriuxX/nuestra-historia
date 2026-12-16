@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { supabaseServidor } from "./supabase/server";
 import { PAREJA } from "./pareja";
 import { mismoDiaOtroAnio } from "./fechas";
@@ -18,19 +19,19 @@ const AJUSTES_POR_DEFECTO: Ajustes = {
   foto_portada: null,
 };
 
-export async function getAjustes(): Promise<Ajustes> {
+export const getAjustes = cache(async function getAjustes(): Promise<Ajustes> {
   const sb = await supabaseServidor();
   if (!sb) return AJUSTES_POR_DEFECTO;
   const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
   return (data as Ajustes) ?? AJUSTES_POR_DEFECTO;
-}
+})
 
-export async function getMomentos(): Promise<Momento[]> {
+export const getMomentos = cache(async function getMomentos(): Promise<Momento[]> {
   const sb = await supabaseServidor();
   if (!sb) return [...MOMENTOS_DEMO].sort((a, b) => b.fecha.localeCompare(a.fecha));
   const { data } = await sb.from("moments").select("*").order("fecha", { ascending: false });
   return (data as Momento[]) ?? [];
-}
+})
 
 export async function getMomento(id: string): Promise<MomentoCompleto | null> {
   const sb = await supabaseServidor();
@@ -68,7 +69,7 @@ export async function getMomento(id: string): Promise<MomentoCompleto | null> {
   return { ...m, lugar, cancion, medios };
 }
 
-export async function getMedios(limite?: number): Promise<Medio[]> {
+export const getMedios = cache(async function getMedios(limite?: number): Promise<Medio[]> {
   const sb = await supabaseServidor();
   if (!sb) {
     const l = [...MEDIOS_DEMO].sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""));
@@ -78,7 +79,7 @@ export async function getMedios(limite?: number): Promise<Medio[]> {
   if (limite) q = q.limit(limite);
   const { data } = await q;
   return (data as Medio[]) ?? [];
-}
+})
 
 export async function getMediosDeLugar(placeId: string): Promise<Medio[]> {
   const sb = await supabaseServidor();
@@ -87,26 +88,26 @@ export async function getMediosDeLugar(placeId: string): Promise<Medio[]> {
   return (data as Medio[]) ?? [];
 }
 
-export async function getCanciones(): Promise<Cancion[]> {
+export const getCanciones = cache(async function getCanciones(): Promise<Cancion[]> {
   const sb = await supabaseServidor();
   if (!sb) return CANCIONES_DEMO;
   const { data } = await sb.from("songs").select("*").order("orden").order("fecha");
   return (data as Cancion[]) ?? [];
-}
+})
 
-export async function getLugares(): Promise<Lugar[]> {
+export const getLugares = cache(async function getLugares(): Promise<Lugar[]> {
   const sb = await supabaseServidor();
   if (!sb) return LUGARES_DEMO;
   const { data } = await sb.from("places").select("*").order("fecha", { nullsFirst: false });
   return (data as Lugar[]) ?? [];
-}
+})
 
-export async function getCartas(): Promise<Carta[]> {
+export const getCartas = cache(async function getCartas(): Promise<Carta[]> {
   const sb = await supabaseServidor();
   if (!sb) return CARTAS_DEMO;
   const { data } = await sb.from("letters").select("*").order("abrir_el");
   return (data as Carta[]) ?? [];
-}
+})
 
 /** Una foto distinta cada dia, siempre la misma dentro del mismo dia. */
 export async function getFotoDelDia(): Promise<Medio | null> {
@@ -128,3 +129,33 @@ export async function getMomentoAlAzar(): Promise<Momento | null> {
   if (momentos.length === 0) return null;
   return momentos[Math.floor(Math.random() * momentos.length)];
 }
+
+/** Solo los números de la portada: tres conteos, sin traer ninguna fila. */
+export const getConteos = cache(async function getConteos() {
+  const sb = await supabaseServidor();
+
+  if (!sb) {
+    const [momentos, medios, lugares] = await Promise.all([
+      getMomentos(),
+      getMedios(),
+      getLugares(),
+    ]);
+    return {
+      momentos: momentos.length,
+      medios: medios.length,
+      lugares: lugares.filter((l) => l.visitado).length,
+    };
+  }
+
+  const [momentos, medios, lugares] = await Promise.all([
+    sb.from("moments").select("id", { count: "exact", head: true }),
+    sb.from("media").select("id", { count: "exact", head: true }),
+    sb.from("places").select("id", { count: "exact", head: true }).eq("visitado", true),
+  ]);
+
+  return {
+    momentos: momentos.count ?? 0,
+    medios: medios.count ?? 0,
+    lugares: lugares.count ?? 0,
+  };
+});

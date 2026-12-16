@@ -1,6 +1,12 @@
 import Cabecera from "@/components/Cabecera";
-import Mapa from "@/components/Mapa";
-import Globo from "@/components/Globo";
+import dynamicImport from "next/dynamic";
+
+const Mapa = dynamicImport(() => import("@/components/Mapa"), {
+  loading: () => <span className="esqueleto block h-[62dvh] rounded-3xl" />,
+});
+const Globo = dynamicImport(() => import("@/components/Globo"), {
+  loading: () => <span className="esqueleto mx-auto block size-[300px] rounded-full" />,
+});
 import Vacio from "@/components/Vacio";
 import { getLugares, getMedios } from "@/lib/datos";
 import type { Medio } from "@/lib/types";
