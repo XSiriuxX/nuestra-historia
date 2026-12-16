@@ -17,6 +17,7 @@ export default async function PaginaCartas() {
   return (
     <>
       <Cabecera
+        animacion="sobre"
         sobretitulo="para leer más adelante"
         titulo="Cartas"
         descripcion="Escritas hoy, cerradas hasta su día."
@@ -24,6 +25,7 @@ export default async function PaginaCartas() {
 
       {cartas.length === 0 ? (
         <Vacio
+          animacion="sobre"
           titulo="Aún no hay cartas"
           texto="Escribe una para dentro de un año. Es lo que más se agradece después."
         />

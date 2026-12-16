@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
+import { Compass } from "lucide-react";
 import Foto from "./Foto";
 import TextoRevelado from "./TextoRevelado";
+import { useInclinacion } from "@/lib/inclinacion";
+import { vibrar } from "@/lib/haptica";
 
 function saludoDeAhora() {
   const h = new Date().getHours();
@@ -41,9 +44,16 @@ export default function Portada({
   const opacidadTexto = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
   const subeTexto = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
 
+  // La foto sigue la inclinación del teléfono y el texto va un poco al revés,
+  // que es lo que da la sensación de profundidad.
+  const inc = useInclinacion(16);
+  const textoX = useTransform(inc.x, (v) => v * -0.4);
+  const textoY = useTransform(inc.y, (v) => v * -0.3);
+
   return (
     <div ref={marco} className="relative h-[78dvh] w-full overflow-hidden">
       <motion.div style={{ y, scale: escala }} className="absolute inset-0 -z-10">
+        <motion.div style={{ x: inc.x, y: inc.y }} className="absolute -inset-7">
         {src ? (
           <Foto
             src={src}
@@ -57,6 +67,7 @@ export default function Portada({
         ) : (
           <span className="absolute inset-0 bg-gradient-to-br from-rosa-suave via-arena to-durazno" />
         )}
+        </motion.div>
       </motion.div>
 
       <span
@@ -68,6 +79,7 @@ export default function Portada({
         style={{ opacity: opacidadTexto, y: subeTexto }}
         className="absolute inset-x-0 bottom-0 px-6 pb-12"
       >
+        <motion.div style={{ x: textoX, y: textoY }}>
         <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -91,7 +103,26 @@ export default function Portada({
         >
           Desde el {desde}
         </motion.p>
+        </motion.div>
       </motion.div>
+
+      {inc.necesitaPermiso && (
+        <motion.button
+          type="button"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 2.4, duration: 0.6 }}
+          style={{ opacity: opacidadTexto }}
+          onClick={() => {
+            vibrar("toque");
+            void inc.pedirPermiso();
+          }}
+          className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-center gap-1.5 rounded-full bg-[#1b1012]/35 px-3 py-1.5 text-[11px] text-[#fdf6f3] backdrop-blur-md active:scale-95"
+        >
+          <Compass size={13} strokeWidth={1.8} />
+          mover con el teléfono
+        </motion.button>
+      )}
 
       <motion.span
         aria-hidden

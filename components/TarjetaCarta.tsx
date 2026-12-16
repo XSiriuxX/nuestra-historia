@@ -65,6 +65,7 @@ export default function TarjetaCarta({ carta }: { carta: Carta }) {
 
   return (
     <article className="[perspective:1400px]">
+
       <div
         className={`tarjeta relative overflow-hidden ${bloqueada ? "bg-arena/60" : ""}`}
         aria-label={carta.titulo}

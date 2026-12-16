@@ -8,6 +8,7 @@ import { ArrowLeft, UploadCloud, CheckCircle2, AlertCircle, RotateCcw } from "lu
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { vibrar } from "@/lib/haptica";
 import { Campo, Lista } from "./Campos";
+import Celebracion from "../Celebracion";
 import type { Lugar, Momento } from "@/lib/types";
 
 const SIMULTANEAS = 4;
@@ -101,6 +102,7 @@ export default function CargaMasiva({
   const [comprimirFotos, setComprimirFotos] = useState(true);
   const [fechaDelArchivo, setFechaDelArchivo] = useState(true);
   const [trabajando, setTrabajando] = useState(false);
+  const [fiesta, setFiesta] = useState(false);
   const cancelar = useRef(false);
 
   const resumen = useMemo(() => {
@@ -203,6 +205,7 @@ export default function CargaMasiva({
 
     setTrabajando(false);
     vibrar("exito");
+    setFiesta(true);
     const fallos = cola.length - cola.filter((c) => c.estado !== "error").length;
     toast.success(`Subida terminada${fallos ? ` · ${fallos} con error` : ""}`);
   }
@@ -216,6 +219,13 @@ export default function CargaMasiva({
 
   return (
     <div className="pb-16">
+      <Celebracion
+        nombre="estrella"
+        tamano="medio"
+        visible={fiesta}
+        alTerminar={() => setFiesta(false)}
+      />
+
       <header className="px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6">
         <Link
           href="/admin"

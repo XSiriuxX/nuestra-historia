@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import NumberFlow, { continuous } from "@number-flow/react";
 import { motion } from "motion/react";
+import Celebracion from "./Celebracion";
 import { vibrar } from "@/lib/haptica";
 import { useMenosMovimiento } from "@/lib/movimiento";
 
@@ -16,6 +17,7 @@ export default function Contador({
 }) {
   const quieto = useMenosMovimiento();
   const [valor, setValor] = useState(0);
+  const [fiesta, setFiesta] = useState(false);
   const lanzado = useRef(false);
 
   useEffect(() => {
@@ -30,23 +32,8 @@ export default function Contador({
   useEffect(() => {
     if (!celebrar || lanzado.current || quieto) return;
     lanzado.current = true;
-    let cancelado = false;
-
-    (async () => {
-      const confetti = (await import("canvas-confetti")).default;
-      if (cancelado) return;
-      vibrar("celebracion");
-      const colores = ["#e7a3ac", "#f3c6a6", "#c9a059", "#f8dee1"];
-      confetti({ particleCount: 80, spread: 74, origin: { y: 0.3 }, colors: colores });
-      setTimeout(
-        () => confetti({ particleCount: 50, spread: 110, origin: { y: 0.35 }, colors: colores }),
-        340,
-      );
-    })();
-
-    return () => {
-      cancelado = true;
-    };
+    vibrar("celebracion");
+    setFiesta(true);
   }, [celebrar, quieto]);
 
   return (
@@ -66,6 +53,8 @@ export default function Contador({
         aria-label={`${dias} días juntos`}
       />
       <span className="capitular mt-3 text-tinta-suave">días juntos</span>
+
+      <Celebracion nombre="confeti" visible={fiesta} alTerminar={() => setFiesta(false)} />
     </motion.div>
   );
 }
