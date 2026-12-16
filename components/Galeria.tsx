@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Image from "next/image";
+import Foto from "./Foto";
 import { motion } from "motion/react";
 import Lightbox from "yet-another-react-lightbox";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
@@ -88,12 +88,13 @@ export default function Galeria({
                     className="group relative aspect-square overflow-hidden rounded-lg bg-arena"
                     aria-label={m.pie ?? "Abrir foto"}
                   >
-                    <Image
+                    <Foto
                       src={portada(m)}
                       alt={m.pie ?? ""}
                       fill
                       sizes="(max-width: 520px) 33vw, 170px"
                       className="object-cover transition-transform duration-500 group-active:scale-105"
+                      claseContenedor="absolute inset-0 h-full w-full"
                     />
                     {m.tipo === "video" && (
                       <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-black/45 backdrop-blur-sm">

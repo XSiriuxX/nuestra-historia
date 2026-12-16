@@ -1,14 +1,30 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getAjustes, getFotoDelDia, getHoyHaceAnios, getLugares, getMedios, getMomentos } from "@/lib/datos";
-import { diasJuntos, hitoDeHoy, proximoHito, diasHasta, fechaBonita, aniosDesde } from "@/lib/fechas";
+import {
+  getAjustes,
+  getFotoDelDia,
+  getHoyHaceAnios,
+  getLugares,
+  getMedios,
+  getMomentos,
+} from "@/lib/datos";
+import {
+  diasJuntos,
+  hitoDeHoy,
+  proximoHito,
+  diasHasta,
+  fechaBonita,
+  aniosDesde,
+} from "@/lib/fechas";
 import { PAREJA } from "@/lib/pareja";
 import Contador from "@/components/Contador";
 import Intro from "@/components/Intro";
+import Portada from "@/components/Portada";
 import Secreto from "@/components/Secreto";
 import Revelar from "@/components/Revelar";
 import BotonAzar from "@/components/BotonAzar";
+import Foto from "@/components/Foto";
+import AjusteMovimiento from "@/components/AjusteMovimiento";
 
 export const dynamic = "force-dynamic";
 
@@ -27,20 +43,16 @@ export default async function Inicio() {
   const siguiente = proximoHito(ajustes.fecha_inicio);
   const titulo = `${ajustes.nombre_a} & ${ajustes.nombre_b}`;
   const visitados = lugares.filter((l) => l.visitado).length;
+  const portada = ajustes.foto_portada ?? fotoDia?.url ?? null;
 
   return (
     <>
       <Intro titulo={titulo} dias={dias} />
 
-      <div className="px-6 pt-[max(3rem,calc(env(safe-area-inset-top)+2rem))]">
-        <p className="capitular text-rosa-profundo">nuestra historia</p>
-        <h1 className="titulo mt-3 text-[3.1rem] leading-[1.02] text-tinta">{titulo}</h1>
-        <p className="mt-3 text-sm text-tinta-suave">
-          Desde el {fechaBonita(ajustes.fecha_inicio)}
-        </p>
-      </div>
+      <Portada src={portada} titulo={titulo} desde={fechaBonita(ajustes.fecha_inicio)} />
 
-      <section className="mt-8 px-6">
+      {/* La tarjeta del contador monta sobre la portada */}
+      <section className="relative z-10 -mt-10 px-6">
         <div className="tarjeta px-6 py-9">
           <Secreto mensaje="Y los que nos quedan.">
             <Contador dias={dias} celebrar={Boolean(hoyEsHito)} />
@@ -93,17 +105,17 @@ export default async function Inicio() {
           <h2 className="capitular pb-3 text-tinta-suave">La foto de hoy</h2>
           <Revelar>
             <Link href="/galeria" className="block">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-borde bg-arena">
-                <Image
+              <span className="relative block">
+                <Foto
                   src={fotoDia.thumb_url ?? fotoDia.url}
                   alt={fotoDia.pie ?? ""}
                   fill
                   sizes="(max-width: 520px) 100vw, 480px"
                   className="object-cover"
-                  priority
+                  claseContenedor="aspect-[4/5] w-full rounded-[1.75rem] border border-borde"
                 />
                 {fotoDia.pie && (
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 text-sm text-white">
+                  <span className="absolute inset-x-0 bottom-0 rounded-b-[1.75rem] bg-gradient-to-t from-black/60 to-transparent p-5 text-sm text-white">
                     {fotoDia.pie}
                   </span>
                 )}
@@ -119,13 +131,15 @@ export default async function Inicio() {
             { n: momentos.length, etiqueta: "momentos", href: "/historia" },
             { n: medios.length, etiqueta: "recuerdos", href: "/galeria" },
             { n: visitados, etiqueta: "lugares", href: "/mapa" },
-          ].map((e) => (
-            <Link key={e.etiqueta} href={e.href} className="tarjeta px-2 py-5 text-center">
-              <span className="titulo block text-[1.9rem] leading-none text-tinta">{e.n}</span>
-              <span className="mt-2 block text-[10px] uppercase tracking-[0.18em] text-tinta-suave">
-                {e.etiqueta}
-              </span>
-            </Link>
+          ].map((e, i) => (
+            <Revelar key={e.etiqueta} retraso={i * 0.07}>
+              <Link href={e.href} className="tarjeta block px-2 py-5 text-center">
+                <span className="titulo block text-[1.9rem] leading-none text-tinta">{e.n}</span>
+                <span className="mt-2 block text-[10px] uppercase tracking-[0.18em] text-tinta-suave">
+                  {e.etiqueta}
+                </span>
+              </Link>
+            </Revelar>
           ))}
         </div>
       </section>
@@ -134,14 +148,20 @@ export default async function Inicio() {
         <BotonAzar ids={momentos.map((m) => m.id)} />
       </section>
 
-      <footer className="mt-12 px-6 text-center">
+      <footer className="mt-12 flex flex-col items-center gap-4 px-6 text-center">
         <p className="titulo text-base italic text-tinta-suave">{PAREJA.subtitulo}</p>
-        <Link
-          href="/admin"
-          className="mt-4 inline-block text-[11px] uppercase tracking-[0.2em] text-tinta-suave/60"
-        >
-          añadir
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link
+            href="/admin"
+            className="text-[11px] uppercase tracking-[0.2em] text-tinta-suave/60"
+          >
+            añadir
+          </Link>
+          <span className="text-tinta-suave/30" aria-hidden>
+            ·
+          </span>
+          <AjusteMovimiento />
+        </div>
       </footer>
     </>
   );

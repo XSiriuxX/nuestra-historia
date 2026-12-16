@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/jost";
+import "@fontsource-variable/caveat";
 import "./globals.css";
 import { PAREJA } from "@/lib/pareja";
 import Proveedores from "@/components/Proveedores";

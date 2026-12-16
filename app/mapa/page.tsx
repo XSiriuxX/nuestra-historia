@@ -1,5 +1,6 @@
 import Cabecera from "@/components/Cabecera";
 import Mapa from "@/components/Mapa";
+import Globo from "@/components/Globo";
 import Vacio from "@/components/Vacio";
 import { getLugares, getMedios } from "@/lib/datos";
 import type { Medio } from "@/lib/types";
@@ -36,6 +37,10 @@ export default async function PaginaMapa() {
         />
       ) : (
         <>
+          <div className="-mt-4 mb-2">
+            <Globo lugares={lugares} />
+          </div>
+
           <div className="px-6">
             <Mapa lugares={lugares} fotosPorLugar={fotosPorLugar} />
           </div>

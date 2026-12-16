@@ -6,6 +6,7 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { ArrowLeft, UploadCloud, CheckCircle2, AlertCircle, RotateCcw } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
+import { vibrar } from "@/lib/haptica";
 import { Campo, Lista } from "./Campos";
 import type { Lugar, Momento } from "@/lib/types";
 
@@ -201,6 +202,7 @@ export default function CargaMasiva({
     );
 
     setTrabajando(false);
+    vibrar("exito");
     const fallos = cola.length - cola.filter((c) => c.estado !== "error").length;
     toast.success(`Subida terminada${fallos ? ` · ${fallos} con error` : ""}`);
   }

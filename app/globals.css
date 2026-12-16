@@ -50,6 +50,7 @@
 
   --font-serif: "Cormorant Garamond Variable", ui-serif, Georgia, serif;
   --font-sans: "Jost Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mano: "Caveat Variable", ui-serif, cursive;
 
   --radius-xl2: 1.75rem;
 }
@@ -135,6 +136,29 @@ body::before {
   background: linear-gradient(90deg, var(--arena) 25%, var(--rosa-suave) 50%, var(--arena) 75%);
   background-size: 200% 100%;
   animation: brillo 1.6s ease-in-out infinite;
+}
+
+
+@utility manuscrita {
+  font-family: var(--font-mano);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+/* Papel con fibra, para las cartas */
+@utility papel {
+  background-color: color-mix(in srgb, var(--marfil) 94%, var(--durazno));
+  background-image:
+    repeating-linear-gradient(0deg, rgb(var(--sombra) / 0.022) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 20% 0%, rgb(255 255 255 / 0.5), transparent 60%);
+}
+
+/* El ajuste de "menos movimiento" apaga lo mismo que la preferencia del sistema */
+.quieto *,
+.quieto *::before,
+.quieto *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
