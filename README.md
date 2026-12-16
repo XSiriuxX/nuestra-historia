@@ -1,5 +1,7 @@
 # Giovanni & Sofía — nuestra historia
 
+**En línea: https://nuestra-historia-de-amor-gs.vercel.app**
+
 Una app web pensada para el móvil donde guardar todo lo vivido en una relación:
 momentos, fotos, vídeos, canciones dedicadas, lugares visitados y cartas que se
 abren en una fecha futura.
@@ -25,6 +27,7 @@ npm run dev     # http://localhost:3000
 | **Mapa** | Mapa interactivo con los sitios visitados y los pendientes. |
 | **Cartas** | Cartas bloqueadas con candado hasta su fecha de apertura. |
 | **Añadir** | Panel privado tras inicio de sesión, con subida de archivos por arrastrar y soltar. |
+| **Carga masiva** | `/admin/masiva`: cientos de fotos de una vez, comprimidas en el navegador a 2400 px, subidas de cuatro en cuatro, con la fecha de cada archivo. |
 
 Detalles escondidos: la **primera visita** muestra una intro animada, y
 **mantener pulsado el contador** dos segundos revela un mensaje.
