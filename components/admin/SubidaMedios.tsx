@@ -5,6 +5,9 @@ import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import { UploadCloud } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
+import { leerExif } from "@/lib/exif";
+import { lugarMasCercano } from "@/lib/geo";
+import { insertarMedios } from "@/lib/medios-cliente";
 import { Campo, Lista } from "./Campos";
 import type { Momento, Lugar } from "@/lib/types";
 
@@ -64,9 +67,12 @@ export default function SubidaMedios({
       setEstados(archivos.map((a) => ({ nombre: a.name, progreso: 0 })));
 
       let bien = 0;
+      let conUbicacion = 0;
       for (let i = 0; i < archivos.length; i++) {
         const archivo = archivos[i];
         try {
+          // El EXIF se lee del archivo original, antes de tocarlo
+          const exif = await leerExif(archivo);
           const r = await fetch("/api/upload", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -81,17 +87,29 @@ export default function SubidaMedios({
 
           const { ancho, alto } = await medidas(archivo);
 
-          const { error } = await sb.from("media").insert({
-            url: datos.urlPublica,
-            clave: datos.clave,
-            tipo: archivo.type.startsWith("video/") ? "video" : "foto",
-            ancho,
-            alto,
-            fecha: fecha || null,
-            moment_id: momentId || null,
-            place_id: placeId || null,
-          });
-          if (error) throw new Error(error.message);
+          // Si la foto trae coordenadas y no elegiste lugar a mano,
+          // se engancha sola al lugar guardado más cercano.
+          const cerca =
+            !placeId && exif.lat !== null && exif.lng !== null
+              ? lugarMasCercano(exif.lat, exif.lng, lugares)
+              : null;
+          if (exif.lat !== null) conUbicacion += 1;
+
+          const { error } = await insertarMedios(sb, [
+            {
+              url: datos.urlPublica,
+              clave: datos.clave,
+              tipo: archivo.type.startsWith("video/") ? "video" : "foto",
+              ancho,
+              alto,
+              fecha: fecha || exif.fecha,
+              moment_id: momentId || null,
+              place_id: placeId || cerca?.id || null,
+              lat: exif.lat,
+              lng: exif.lng,
+            },
+          ]);
+          if (error) throw new Error(error);
 
           bien += 1;
           setEstados((prev) => prev.map((e, j) => (j === i ? { ...e, progreso: 100 } : e)));
@@ -101,10 +119,17 @@ export default function SubidaMedios({
         }
       }
 
-      if (bien > 0) toast.success(`${bien} ${bien === 1 ? "archivo subido" : "archivos subidos"}`);
+      if (bien > 0) {
+        toast.success(`${bien} ${bien === 1 ? "archivo subido" : "archivos subidos"}`);
+        if (conUbicacion > 0) {
+          toast.success(
+            `${conUbicacion} ${conUbicacion === 1 ? "trae ubicación" : "traen ubicación"}`,
+          );
+        }
+      }
       if (bien < archivos.length) toast.error("Algunos archivos fallaron");
     },
-    [fecha, momentId, placeId],
+    [fecha, momentId, placeId, lugares],
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Layers } from "lucide-react";
+import { Layers, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
@@ -67,7 +67,20 @@ export default function Panel({
         ))}
       </div>
 
-      <div className="px-6 pb-5">
+      <div className="space-y-2.5 px-6 pb-5">
+        <Link
+          href="/admin/editar"
+          className="flex items-center gap-3 rounded-2xl border border-borde bg-marfil px-4 py-3.5 transition-colors active:bg-arena"
+        >
+          <SlidersHorizontal size={18} className="shrink-0 text-rosa-profundo" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-tinta">Editar lo subido</span>
+            <span className="block text-xs text-tinta-suave">
+              Cambiar pies, fechas y lugares, o borrar
+            </span>
+          </span>
+        </Link>
+
         <Link
           href="/admin/masiva"
           className="flex items-center gap-3 rounded-2xl border border-rosa/40 bg-rosa-suave/50 px-4 py-3.5 transition-colors active:bg-rosa-suave"

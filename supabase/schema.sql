@@ -67,6 +67,8 @@ create table if not exists media (
   pie       text,
   moment_id uuid references moments(id) on delete set null,
   place_id  uuid references places(id)  on delete set null,
+  lat       double precision,                       -- del EXIF de la foto
+  lng       double precision,
   creado_en timestamptz not null default now()
 );
 
@@ -85,6 +87,7 @@ create table if not exists letters (
 create index if not exists media_fecha_idx     on media (fecha desc);
 create index if not exists media_moment_idx    on media (moment_id);
 create index if not exists media_place_idx     on media (place_id);
+create index if not exists media_coords_idx    on media (lat, lng) where lat is not null;
 create index if not exists moments_fecha_idx   on moments (fecha desc);
 create index if not exists letters_abrir_idx   on letters (abrir_el);
 

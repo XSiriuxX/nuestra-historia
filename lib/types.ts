@@ -43,6 +43,8 @@ export type Medio = {
   id: string;
   url: string;
   thumb_url: string | null;
+  /** Ruta del archivo dentro del cubo de R2, para poder borrarlo. */
+  clave?: string | null;
   tipo: "foto" | "video";
   ancho: number | null;
   alto: number | null;
@@ -50,6 +52,8 @@ export type Medio = {
   pie: string | null;
   moment_id: string | null;
   place_id: string | null;
+  lat: number | null;
+  lng: number | null;
   creado_en: string;
 };
 

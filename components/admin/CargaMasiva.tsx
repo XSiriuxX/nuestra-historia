@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { ArrowLeft, UploadCloud, CheckCircle2, AlertCircle, RotateCcw } from "lucide-react";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { vibrar } from "@/lib/haptica";
+import { leerExif } from "@/lib/exif";
+import { lugarMasCercano } from "@/lib/geo";
+import { insertarMedios } from "@/lib/medios-cliente";
 import { Campo, Lista } from "./Campos";
 import Celebracion from "../Celebracion";
 import type { Lugar, Momento } from "@/lib/types";
@@ -103,6 +106,7 @@ export default function CargaMasiva({
   const [fechaDelArchivo, setFechaDelArchivo] = useState(true);
   const [trabajando, setTrabajando] = useState(false);
   const [fiesta, setFiesta] = useState(false);
+  const ubicadas = useRef(0);
   const cancelar = useRef(false);
 
   const resumen = useMemo(() => {
@@ -145,6 +149,8 @@ export default function CargaMasiva({
 
     actualizar(item.id, { estado: "subiendo", progreso: 0, error: undefined });
 
+    // El EXIF se lee primero: al comprimir en el canvas se pierde entero.
+    const exif = await leerExif(item.archivo);
     const archivo = comprimirFotos ? await comprimir(item.archivo) : item.archivo;
 
     const r = await fetch("/api/upload", {
@@ -158,21 +164,37 @@ export default function CargaMasiva({
     await subirArchivo(datos.url, archivo, (p) => actualizar(item.id, { progreso: p }));
 
     const { ancho, alto } = await medidas(archivo);
-    const fecha = fechaDelArchivo
-      ? new Date(item.archivo.lastModified).toISOString().slice(0, 10)
-      : null;
+    // La fecha del EXIF es la de verdad; la del archivo solo si no hay EXIF.
+    const fecha =
+      exif.fecha ??
+      (fechaDelArchivo ? new Date(item.archivo.lastModified).toISOString().slice(0, 10) : null);
 
-    const { error } = await sb.from("media").insert({
-      url: datos.urlPublica,
-      clave: datos.clave,
-      tipo: archivo.type.startsWith("video/") ? "video" : "foto",
-      ancho,
-      alto,
-      fecha,
-      moment_id: momentId || null,
-      place_id: placeId || null,
-    });
-    if (error) throw new Error(error.message);
+    const cerca =
+      !placeId && exif.lat !== null && exif.lng !== null
+        ? lugarMasCercano(exif.lat, exif.lng, lugares)
+        : null;
+
+    const { error, sinUbicacion } = await insertarMedios(sb, [
+      {
+        url: datos.urlPublica,
+        clave: datos.clave,
+        tipo: archivo.type.startsWith("video/") ? "video" : "foto",
+        ancho,
+        alto,
+        fecha,
+        moment_id: momentId || null,
+        place_id: placeId || cerca?.id || null,
+        lat: exif.lat,
+        lng: exif.lng,
+      },
+    ]);
+    if (error) throw new Error(error);
+    if (sinUbicacion) {
+      toast.message("Falta ejecutar migracion-ubicacion.sql en Supabase", {
+        description: "Las fotos se guardan, pero sin su ubicación.",
+      });
+    }
+    if (exif.lat !== null) ubicadas.current += 1;
 
     actualizar(item.id, { estado: "hecho", progreso: 100, bytesFinales: archivo.size });
   }
@@ -185,6 +207,7 @@ export default function CargaMasiva({
 
     setTrabajando(true);
     cancelar.current = false;
+    ubicadas.current = 0;
     let siguiente = 0;
 
     await Promise.all(
@@ -206,6 +229,12 @@ export default function CargaMasiva({
     setTrabajando(false);
     vibrar("exito");
     setFiesta(true);
+    if (ubicadas.current > 0) {
+      toast.success(
+        `${ubicadas.current} ${ubicadas.current === 1 ? "foto traía" : "fotos traían"} ubicación`,
+        { description: "Puedes agruparlas en lugares desde Editar." },
+      );
+    }
     const fallos = cola.length - cola.filter((c) => c.estado !== "error").length;
     toast.success(`Subida terminada${fallos ? ` · ${fallos} con error` : ""}`);
   }

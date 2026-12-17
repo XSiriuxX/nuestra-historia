@@ -17,6 +17,8 @@ const foto = (n: number, extra: Partial<Medio> = {}): Medio => ({
   pie: null,
   moment_id: null,
   place_id: null,
+  lat: null,
+  lng: null,
   creado_en: new Date().toISOString(),
   ...extra,
 });
