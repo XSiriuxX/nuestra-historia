@@ -10,6 +10,12 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Lugar, Medio } from "@/lib/types";
 import { fechaBonita } from "@/lib/fechas";
 
+// maplibre busca su worker en una ruta que el bundler no emite, y la petición
+// acaba en el 404 de la app: devuelve HTML, el worker no arranca y el mapa se
+// queda en un hueco vacío. Lo servimos nosotros desde /public.
+// scripts/copiar-worker.mjs lo pone ahí antes de cada build.
+maplibregl.setWorkerUrl("/maplibre-worker.js");
+
 /** Teselas gratuitas, sin clave de API y sin limite de uso. */
 const ESTILO = "https://tiles.openfreemap.org/styles/positron";
 

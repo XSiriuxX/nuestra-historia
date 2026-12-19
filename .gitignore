@@ -11,3 +11,6 @@ npm-debug.log*
 .vercel
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# lo copia scripts/copiar-worker.mjs en cada build
+/public/maplibre-worker.js
