@@ -59,24 +59,29 @@ export default function BuscadorLugar({
   const [texto, setTexto] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [resultados, setResultados] = useState<Hallazgo[] | null>(null);
-  const [donde, setDonde] = useState<string | null>(null);
+  // Se guarda junto a las coordenadas que lo produjeron: así, mientras se
+  // consulta uno nuevo, no se enseña el sitio del anterior.
+  const [donde, setDonde] = useState<{ clave: string; texto: string } | null>(null);
 
-  // Comprobar dónde caen de verdad las coordenadas que hay guardadas
+  const validas = lat !== null && lng !== null && !Number.isNaN(lat) && !Number.isNaN(lng);
+  const clave = validas ? `${lat},${lng}` : null;
+
   useEffect(() => {
-    if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) {
-      setDonde(null);
-      return;
-    }
+    if (!clave || lat === null || lng === null) return;
     let vivo = true;
-    setDonde(null);
     void nombrarCoordenadas(lat, lng).then((r) => {
       if (!vivo) return;
-      setDonde(r ? [r.nombre, r.ciudad, r.pais].filter(Boolean).join(", ") : "en medio del mar");
+      setDonde({
+        clave,
+        texto: r ? [r.nombre, r.ciudad, r.pais].filter(Boolean).join(", ") : "en medio del mar",
+      });
     });
     return () => {
       vivo = false;
     };
-  }, [lat, lng]);
+  }, [clave, lat, lng]);
+
+  const sitio = donde && donde.clave === clave ? donde.texto : null;
 
   return (
     <div className="space-y-2">
@@ -140,11 +145,11 @@ export default function BuscadorLugar({
         </ul>
       )}
 
-      {donde && (
+      {sitio && (
         <p className="flex items-start gap-1.5 text-[11px] text-tinta-suave">
           <TriangleAlert size={12} className="mt-0.5 shrink-0 text-oro" aria-hidden />
           <span>
-            Las coordenadas puestas caen en <strong className="font-medium">{donde}</strong>. Si no
+            Las coordenadas puestas caen en <strong className="font-medium">{sitio}</strong>. Si no
             es ahí, busca el sitio arriba y tócalo.
           </span>
         </p>

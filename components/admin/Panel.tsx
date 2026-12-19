@@ -11,6 +11,9 @@ import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
 import SubidaMedios from "./SubidaMedios";
 import SelectorFotos from "./SelectorFotos";
+import ListaConCrear from "./ListaConCrear";
+import { ligarFotos } from "@/lib/admin-cliente";
+import { Images } from "lucide-react";
 import { ETIQUETA_TIPO, type Cancion, type Lugar, type Momento, type TipoMomento } from "@/lib/types";
 
 const PESTANAS = ["Momento", "Fotos", "Canción", "Lugar", "Carta"] as const;
@@ -149,14 +152,14 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
     song_id: "",
     destacado: false,
   });
-  const [reciente, setReciente] = useState<{ id: string; titulo: string } | null>(null);
+  const [fotos, setFotos] = useState<string[]>([]);
+  const [eligiendo, setEligiendo] = useState(false);
 
   return (
     <form
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
-        const titulo = f.titulo;
         const ok = await guardar(
           "moments",
           {
@@ -170,17 +173,19 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
           },
           "Momento guardado",
         );
-        if (ok) {
-          setReciente({ id: ok, titulo });
-          setF({ ...f, titulo: "", relato: "" });
-        }
+        if (!ok) return;
+        if (fotos.length > 0) await ligarFotos(ok, fotos);
+        setF({ ...f, titulo: "", relato: "" });
+        setFotos([]);
       }}
     >
       <SelectorFotos
-        momentId={reciente?.id ?? null}
-        titulo={reciente?.titulo ?? ""}
-        abierto={reciente !== null}
-        alCerrar={() => setReciente(null)}
+        momentId={null}
+        titulo={f.titulo || "el momento nuevo"}
+        abierto={eligiendo}
+        yaElegidas={fotos}
+        alConfirmar={(ids) => setFotos(ids)}
+        alCerrar={() => setEligiendo(false)}
       />
       <Campo etiqueta="Fecha">
         <Entrada
@@ -218,27 +223,34 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
         </Lista>
       </Campo>
 
-      <Campo etiqueta="Lugar (opcional)">
-        <Lista value={f.place_id} onChange={(e) => setF({ ...f, place_id: e.target.value })}>
-          <option value="">— ninguno —</option>
-          {lugares.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.nombre}
-            </option>
-          ))}
-        </Lista>
-      </Campo>
+      <ListaConCrear
+        tipo="lugar"
+        etiqueta="Lugar (opcional)"
+        vacio={lugares.length === 0 ? "— todavía no hay lugares —" : "— ninguno —"}
+        opciones={lugares.map((l) => ({ id: l.id, etiqueta: l.nombre }))}
+        valor={f.place_id}
+        alCambiar={(id) => setF({ ...f, place_id: id })}
+      />
 
-      <Campo etiqueta="Canción (opcional)">
-        <Lista value={f.song_id} onChange={(e) => setF({ ...f, song_id: e.target.value })}>
-          <option value="">— ninguna —</option>
-          {canciones.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.titulo} — {c.artista}
-            </option>
-          ))}
-        </Lista>
-      </Campo>
+      <ListaConCrear
+        tipo="cancion"
+        etiqueta="Canción (opcional)"
+        vacio={canciones.length === 0 ? "— todavía no hay canciones —" : "— ninguna —"}
+        opciones={canciones.map((c) => ({ id: c.id, etiqueta: `${c.titulo} — ${c.artista}` }))}
+        valor={f.song_id}
+        alCambiar={(id) => setF({ ...f, song_id: id })}
+      />
+
+      <button
+        type="button"
+        onClick={() => setEligiendo(true)}
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-borde bg-marfil py-3 text-sm text-tinta active:bg-arena"
+      >
+        <Images size={16} className="text-rosa-profundo" aria-hidden />
+        {fotos.length === 0
+          ? "Elegir fotos de las que ya subiste"
+          : `${fotos.length} foto${fotos.length === 1 ? "" : "s"} elegida${fotos.length === 1 ? "" : "s"} · cambiar`}
+      </button>
 
       <label className="flex items-center gap-2.5 text-sm text-tinta">
         <input

@@ -9,7 +9,7 @@ import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
 import SubidaAudio from "./SubidaAudio";
 import BuscadorLugar from "./BuscadorLugar";
 import SelectorFotos from "./SelectorFotos";
-import { actualizarFila, borrarFilas } from "@/lib/admin-cliente";
+import { actualizarFila, borrarFilas, ligarFotos } from "@/lib/admin-cliente";
 import { vibrar } from "@/lib/haptica";
 import {
   ETIQUETA_TIPO,
@@ -128,11 +128,15 @@ export default function EditorFichas({
         })}
       </ul>
 
-      {clase === "momentos" && (
+      {clase === "momentos" && abierta && (
         <SelectorFotos
-          momentId={abierta ? (abierta as Momento).id : null}
-          titulo={abierta ? (abierta as Momento).titulo : ""}
+          momentId={(abierta as Momento).id}
+          titulo={(abierta as Momento).titulo}
           abierto={eligiendoFotos}
+          alConfirmar={async (ids) => {
+            await ligarFotos((abierta as Momento).id, ids);
+            router.refresh();
+          }}
           alCerrar={() => setEligiendoFotos(false)}
         />
       )}

@@ -9,6 +9,7 @@ import { leerExif } from "@/lib/exif";
 import { lugarMasCercano } from "@/lib/geo";
 import { insertarMedios } from "@/lib/medios-cliente";
 import { Campo, Lista } from "./Campos";
+import ListaConCrear from "./ListaConCrear";
 import type { Momento, Lugar } from "@/lib/types";
 
 type Estado = { nombre: string; progreso: number; error?: string };
@@ -139,27 +140,23 @@ export default function SubidaMedios({
 
   return (
     <div className="space-y-4">
-      <Campo etiqueta="Asignar a un momento (opcional)">
-        <Lista value={momentId} onChange={(e) => setMomentId(e.target.value)}>
-          <option value="">— ninguno —</option>
-          {momentos.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.fecha} · {m.titulo}
-            </option>
-          ))}
-        </Lista>
-      </Campo>
+      <ListaConCrear
+        tipo="momento"
+        etiqueta="Asignar a un momento (opcional)"
+        vacio={momentos.length === 0 ? "— todavía no hay momentos —" : "— ninguno —"}
+        opciones={momentos.map((m) => ({ id: m.id, etiqueta: `${m.fecha} · ${m.titulo}` }))}
+        valor={momentId}
+        alCambiar={setMomentId}
+      />
 
-      <Campo etiqueta="Asignar a un lugar (opcional)">
-        <Lista value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
-          <option value="">— ninguno —</option>
-          {lugares.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.nombre}
-            </option>
-          ))}
-        </Lista>
-      </Campo>
+      <ListaConCrear
+        tipo="lugar"
+        etiqueta="Asignar a un lugar (opcional)"
+        vacio={lugares.length === 0 ? "— todavía no hay lugares —" : "— ninguno —"}
+        opciones={lugares.map((l) => ({ id: l.id, etiqueta: l.nombre }))}
+        valor={placeId}
+        alCambiar={setPlaceId}
+      />
 
       <Campo etiqueta="Fecha de las fotos (opcional)">
         <input

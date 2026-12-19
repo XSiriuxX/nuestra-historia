@@ -1,14 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckCircle2, Circle } from "lucide-react";
 import Foto from "../Foto";
 import Hoja from "./Hoja";
 import { Boton } from "./Campos";
 import { supabaseNavegador } from "@/lib/supabase/client";
-import { actualizarVarias } from "@/lib/admin-cliente";
 import { vibrar } from "@/lib/haptica";
 import { fechaCorta } from "@/lib/fechas";
 
@@ -29,14 +27,19 @@ export default function SelectorFotos({
   momentId,
   titulo,
   abierto,
+  yaElegidas,
+  alConfirmar,
   alCerrar,
 }: {
+  /** El momento al que pertenecen, o null si todavía no existe. */
   momentId: string | null;
   titulo: string;
   abierto: boolean;
+  /** Las que ya estaban marcadas; si no se pasa, se deducen de momentId. */
+  yaElegidas?: string[];
+  alConfirmar: (ids: string[]) => void | Promise<void>;
   alCerrar: () => void;
 }) {
-  const router = useRouter();
   const [medios, setMedios] = useState<Ligera[] | null>(null);
   const [elegidas, setElegidas] = useState<Set<string>>(new Set());
   const [guardando, setGuardando] = useState(false);
@@ -59,38 +62,25 @@ export default function SelectorFotos({
     }
     const lista = (data ?? []) as Ligera[];
     setMedios(lista);
-    setElegidas(new Set(lista.filter((m) => m.moment_id === momentId).map((m) => m.id)));
-  }, [momentId]);
+    setElegidas(
+      new Set(
+        yaElegidas ?? lista.filter((m) => momentId && m.moment_id === momentId).map((m) => m.id),
+      ),
+    );
+  }, [momentId, yaElegidas]);
 
+  // Se recarga cada vez que se abre: así refleja lo que se haya subido
+  // mientras tanto, y de paso vuelve a marcar lo que toca.
   useEffect(() => {
-    if (abierto && momentId) void cargar();
-    if (!abierto) setMedios(null);
-  }, [abierto, momentId, cargar]);
+    if (abierto) void cargar();
+  }, [abierto, cargar]);
 
-  async function guardar() {
-    if (!momentId || !medios) return;
-    const antes = new Set(medios.filter((m) => m.moment_id === momentId).map((m) => m.id));
-    const sumadas = [...elegidas].filter((id) => !antes.has(id));
-    const quitadas = [...antes].filter((id) => !elegidas.has(id));
-
-    if (sumadas.length === 0 && quitadas.length === 0) return alCerrar();
-
+  async function confirmar() {
     setGuardando(true);
-    let bien = true;
-    if (sumadas.length > 0) bien = await actualizarVarias("media", sumadas, { moment_id: momentId });
-    if (bien && quitadas.length > 0)
-      bien = await actualizarVarias("media", quitadas, { moment_id: null });
+    await alConfirmar([...elegidas]);
     setGuardando(false);
-    if (!bien) return;
-
-    const partes = [
-      sumadas.length > 0 && `${sumadas.length} añadida${sumadas.length === 1 ? "" : "s"}`,
-      quitadas.length > 0 && `${quitadas.length} quitada${quitadas.length === 1 ? "" : "s"}`,
-    ].filter(Boolean);
-    toast.success(partes.join(" y "));
     vibrar("exito");
     alCerrar();
-    router.refresh();
   }
 
   return (
@@ -166,8 +156,10 @@ export default function SelectorFotos({
           </ul>
 
           <div className="sticky bottom-0 -mx-5 mt-4 bg-crema px-5 pb-2 pt-3">
-            <Boton cargando={guardando} onClick={guardar}>
-              Guardar las fotos del momento
+            <Boton cargando={guardando} onClick={confirmar}>
+              {elegidas.size === 0
+                ? "Sin fotos por ahora"
+                : `Usar estas ${elegidas.size}`}
             </Boton>
           </div>
         </div>
