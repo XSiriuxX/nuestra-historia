@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import EditorFotos from "./EditorFotos";
 import EditorFichas from "./EditorFichas";
+import VerLaApp from "./VerLaApp";
 import type { Cancion, Carta, Lugar, Medio, Momento } from "@/lib/types";
 
 const PESTANAS = ["Fotos", "Momentos", "Canciones", "Lugares", "Cartas"] as const;
@@ -36,12 +37,15 @@ export default function Editor({
   return (
     <div>
       <header className="px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-5">
-        <Link
-          href="/admin"
-          className="mb-3 inline-flex items-center gap-1.5 text-xs text-tinta-suave active:opacity-70"
-        >
-          <ArrowLeft size={14} /> Añadir
-        </Link>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 text-xs text-tinta-suave active:opacity-70"
+          >
+            <ArrowLeft size={14} /> Añadir
+          </Link>
+          <VerLaApp />
+        </div>
         <p className="capitular text-rosa-profundo">panel privado</p>
         <h1 className="titulo mt-2.5 text-[2.3rem] leading-tight text-tinta">Editar</h1>
         <p className="mt-2 text-xs text-tinta-suave">

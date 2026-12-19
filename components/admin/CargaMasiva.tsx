@@ -12,6 +12,7 @@ import { lugarMasCercano } from "@/lib/geo";
 import { insertarMedios } from "@/lib/medios-cliente";
 import { Campo, Lista } from "./Campos";
 import Celebracion from "../Celebracion";
+import VerLaApp from "./VerLaApp";
 import type { Lugar, Momento } from "@/lib/types";
 
 const SIMULTANEAS = 4;
@@ -256,13 +257,16 @@ export default function CargaMasiva({
       />
 
       <header className="px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6">
-        <Link
-          href="/admin"
-          className="inline-flex items-center gap-1.5 text-sm text-tinta-suave active:text-tinta"
-        >
-          <ArrowLeft size={15} aria-hidden />
-          Panel
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1.5 text-sm text-tinta-suave active:text-tinta"
+          >
+            <ArrowLeft size={15} aria-hidden />
+            Panel
+          </Link>
+          <VerLaApp />
+        </div>
         <p className="capitular mt-6 text-rosa-profundo">subida en lote</p>
         <h1 className="titulo mt-2 text-[2.3rem] leading-tight text-tinta">Carga masiva</h1>
         <p className="mt-2.5 text-sm leading-relaxed text-tinta-suave">

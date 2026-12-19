@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import BuscadorLugar from "./BuscadorLugar";
+import VerLaApp from "./VerLaApp";
 import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
@@ -41,7 +42,10 @@ export default function Panel({
   return (
     <div className="pb-16">
       <header className="px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-6">
-        <p className="capitular text-rosa-profundo">panel privado</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="capitular text-rosa-profundo">panel privado</p>
+          <VerLaApp />
+        </div>
         <h1 className="titulo mt-2.5 text-[2.3rem] leading-tight text-tinta">Añadir</h1>
         <p className="mt-2 text-xs text-tinta-suave">
           {correo} ·{" "}
