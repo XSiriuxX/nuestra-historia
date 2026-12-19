@@ -53,7 +53,7 @@ export default function Portada({
   return (
     <div ref={marco} className="relative h-[78dvh] w-full overflow-hidden">
       <motion.div style={{ y, scale: escala }} className="absolute inset-0 -z-10">
-        <motion.div style={{ x: inc.x, y: inc.y }} className="absolute -inset-7">
+        <motion.div style={{ x: inc.x, y: inc.y }} className="kenburns absolute -inset-7">
         {src ? (
           <Foto
             src={src}

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Hand } from "lucide-react";
 import Cabecera from "@/components/Cabecera";
 import Galeria from "@/components/Galeria";
 import ModoHistorias from "@/components/ModoHistorias";
@@ -24,8 +26,16 @@ export default async function PaginaGaleria() {
           <Vacio titulo="Aún no hay fotos" texto="Sube las primeras desde el panel de añadir." />
         ) : (
           <>
-            <div className="px-6 pb-6">
+            <div className="space-y-3 px-6 pb-6">
               <ModoHistorias medios={medios} />
+              <Link
+                href="/mesa"
+                transitionTypes={["nav-adelante"]}
+                className="flex items-center justify-center gap-2 rounded-full border border-borde bg-marfil py-3 text-sm text-tinta active:bg-arena"
+              >
+                <Hand size={15} className="text-rosa-profundo" aria-hidden />
+                Verlas sobre la mesa
+              </Link>
             </div>
             <Galeria medios={medios} agrupado />
           </>

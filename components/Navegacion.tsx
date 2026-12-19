@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Heart, Images, Music, MapPin, Mail } from "lucide-react";
+import BarraMusica from "./BarraMusica";
 
 const PESTANAS = [
   { href: "/", etiqueta: "Inicio", Icono: Heart },
@@ -29,7 +30,9 @@ export default function Navegacion() {
       style={{ viewTransitionName: "barra" }}
       className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[520px] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="flex items-stretch justify-between gap-1 rounded-[1.75rem] border border-borde bg-marfil/85 p-1.5 shadow-[0_8px_30px_-12px_rgba(72,49,54,0.28)] backdrop-blur-xl">
+      <BarraMusica />
+
+      <div className="vidrio flex items-stretch justify-between gap-1 rounded-[1.75rem] p-1.5">
         {PESTANAS.map(({ href, etiqueta, Icono }, i) => {
           const activa = esActiva(href, ruta);
           return (

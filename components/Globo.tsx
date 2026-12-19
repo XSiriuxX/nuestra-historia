@@ -7,6 +7,15 @@ import type { Lugar } from "@/lib/types";
 
 const LADO = 300;
 
+/** Supabase puede devolver las coordenadas como texto, y una mala no se pinta. */
+function punto(l: Lugar): [number, number] | null {
+  const lat = Number(l.lat);
+  const lng = Number(l.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return [lat, lng];
+}
+
 /**
  * Un globo que gira solo, con vuestros lugares encendidos y la ruta
  * de vuestra historia trazada entre ellos por orden de fecha.
@@ -20,15 +29,15 @@ export default function Globo({ lugares }: { lugares: Lugar[] }) {
     if (!canvas) return;
 
     const visitados = lugares
-      .filter((l) => l.visitado)
+      .filter((l) => l.visitado && punto(l) !== null)
       .sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""));
 
     const arcos = visitados.slice(0, -1).map((l, i) => ({
-      from: [l.lat, l.lng] as [number, number],
-      to: [visitados[i + 1].lat, visitados[i + 1].lng] as [number, number],
+      from: punto(l)!,
+      to: punto(visitados[i + 1])!,
     }));
 
-    let phi = visitados.length > 0 ? -((visitados[0].lng * Math.PI) / 180) - 1.6 : 0;
+    let phi = visitados.length > 0 ? -((punto(visitados[0])![1] * Math.PI) / 180) - 1.6 : 0;
     let vivo = true;
     let cuadro = 0;
 
@@ -48,16 +57,23 @@ export default function Globo({ lugares }: { lugares: Lugar[] }) {
       arcColor: [0.79, 0.5, 0.54],
       arcWidth: 1.6,
       arcHeight: 0.28,
-      markers: visitados.map((l) => ({
-        location: [l.lat, l.lng] as [number, number],
-        size: 0.075,
-      })),
+      // cobe espera [latitud, longitud], en ese orden
+      markers: visitados.map((l) => ({ location: punto(l)!, size: 0.075 })),
       arcs: arcos,
     });
 
+    let aLaVista = true;
+    const mirador = new IntersectionObserver(
+      ([e]) => {
+        aLaVista = e.isIntersecting;
+      },
+      { threshold: 0.05 },
+    );
+    mirador.observe(canvas);
+
     const girar = () => {
       if (!vivo) return;
-      if (!quieto) {
+      if (!quieto && aLaVista) {
         phi += 0.0032;
         globo.update({ phi });
       }
@@ -67,12 +83,13 @@ export default function Globo({ lugares }: { lugares: Lugar[] }) {
 
     return () => {
       vivo = false;
+      mirador.disconnect();
       cancelAnimationFrame(cuadro);
       globo.destroy();
     };
   }, [lugares, quieto]);
 
-  if (lugares.filter((l) => l.visitado).length === 0) return null;
+  if (lugares.filter((l) => l.visitado && punto(l) !== null).length === 0) return null;
 
   return (
     <div className="flex justify-center">

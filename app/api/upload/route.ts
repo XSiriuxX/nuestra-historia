@@ -36,8 +36,11 @@ export async function POST(peticion: Request) {
   if (!nombre) {
     return NextResponse.json({ error: "Falta el nombre del archivo" }, { status: 400 });
   }
-  if (!/^(image|video)\//.test(contentType)) {
-    return NextResponse.json({ error: "Solo se aceptan imágenes y vídeos" }, { status: 400 });
+  if (!/^(image|video|audio)\//.test(contentType)) {
+    return NextResponse.json(
+      { error: "Solo se aceptan imágenes, vídeos y audio" },
+      { status: 400 },
+    );
   }
 
   const clave = claveParaArchivo(nombre);

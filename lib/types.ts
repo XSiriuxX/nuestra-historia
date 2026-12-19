@@ -33,6 +33,9 @@ export type Cancion = {
   artista: string;
   spotify_id: string | null;
   portada_url: string | null;
+  /** Archivo en R2: lo que permite oírla entera y no solo el trozo de Spotify. */
+  audio_url?: string | null;
+  audio_clave?: string | null;
   dedicada_por: "a" | "b" | "ambos";
   motivo: string | null;
   fecha: string | null;

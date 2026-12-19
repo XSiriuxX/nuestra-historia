@@ -6,6 +6,8 @@ import "./globals.css";
 import { PAREJA } from "@/lib/pareja";
 import Proveedores from "@/components/Proveedores";
 import Navegacion from "@/components/Navegacion";
+import ProveedorMusica from "@/lib/reproductor";
+import { getCanciones } from "@/lib/datos";
 
 export const metadata: Metadata = {
   title: {
@@ -38,16 +40,20 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const canciones = await getCanciones();
+
   return (
     <html lang="es" suppressHydrationWarning className="h-full">
       <body className="min-h-full antialiased">
         <Proveedores>
-          {/* Columna estrecha: pensada para movil, centrada en escritorio */}
-          <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
-            <main className="flex-1 pb-28">{children}</main>
-            <Navegacion />
-          </div>
+          <ProveedorMusica canciones={canciones}>
+            {/* Columna estrecha: pensada para movil, centrada en escritorio */}
+            <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
+              <main className="flex-1 pb-36">{children}</main>
+              <Navegacion />
+            </div>
+          </ProveedorMusica>
         </Proveedores>
       </body>
     </html>

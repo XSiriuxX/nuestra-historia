@@ -13,6 +13,21 @@ import { fechaBonita } from "@/lib/fechas";
 /** Teselas gratuitas, sin clave de API y sin limite de uso. */
 const ESTILO = "https://tiles.openfreemap.org/styles/positron";
 
+/** Supabase puede devolver las coordenadas como texto; aquí siempre son números. */
+const num = (v: unknown) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Un lugar solo se pinta si sus coordenadas son coordenadas de verdad. */
+function coords(l: Lugar): [number, number] | null {
+  const lat = num(l.lat);
+  const lng = num(l.lng);
+  if (lat === null || lng === null) return null;
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return [lng, lat];
+}
+
 export default function Mapa({
   lugares,
   fotosPorLugar,
@@ -23,24 +38,41 @@ export default function Mapa({
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLibre | null>(null);
   const [elegido, setElegido] = useState<Lugar | null>(null);
+  const [fallo, setFallo] = useState(false);
 
   useEffect(() => {
     if (!contenedor.current || mapa.current) return;
 
-    const visitados = lugares.filter((l) => l.visitado);
-    const base = visitados.length > 0 ? visitados : lugares;
+    const conSitio = lugares.filter((l) => coords(l) !== null);
+    const visitados = conSitio.filter((l) => l.visitado);
+    const base = visitados.length > 0 ? visitados : conSitio;
+    const centro = base.length > 0 ? coords(base[0])! : ([-77.03, -12.05] as [number, number]);
 
     const m = new maplibregl.Map({
       container: contenedor.current,
       style: ESTILO,
-      center: base.length > 0 ? [base[0].lng, base[0].lat] : [-77.03, -12.05],
+      center: centro,
       zoom: 3.2,
       attributionControl: { compact: true },
+    });
+
+    // El contenedor mide en dvh y a veces acaba de asentarse: sin este
+    // resize el lienzo se queda del tamaño que tenía al nacer, que puede
+    // ser cero, y el mapa se ve como un hueco vacío.
+    const ajustar = () => m.resize();
+    m.once("load", ajustar);
+    const observador = new ResizeObserver(ajustar);
+    observador.observe(contenedor.current);
+
+    m.on("error", (e) => {
+      console.error("[mapa]", e.error?.message ?? e);
+      setFallo(true);
     });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     mapa.current = m;
 
-    lugares.forEach((lugar) => {
+    conSitio.forEach((lugar) => {
+      const sitio = coords(lugar)!;
       const punto = document.createElement("button");
       punto.type = "button";
       punto.setAttribute("aria-label", lugar.nombre);
@@ -53,18 +85,19 @@ export default function Mapa({
       punto.addEventListener("click", (ev) => {
         ev.stopPropagation();
         setElegido(lugar);
-        m.flyTo({ center: [lugar.lng, lugar.lat], zoom: 8, duration: 900 });
+        m.flyTo({ center: sitio, zoom: 8, duration: 900 });
       });
-      new maplibregl.Marker({ element: punto }).setLngLat([lugar.lng, lugar.lat]).addTo(m);
+      new maplibregl.Marker({ element: punto }).setLngLat(sitio).addTo(m);
     });
 
     if (base.length > 1) {
       const limites = new maplibregl.LngLatBounds();
-      base.forEach((l) => limites.extend([l.lng, l.lat]));
+      base.forEach((l) => limites.extend(coords(l)!));
       m.fitBounds(limites, { padding: 70, maxZoom: 6, duration: 0 });
     }
 
     return () => {
+      observador.disconnect();
       m.remove();
       mapa.current = null;
     };
@@ -76,8 +109,15 @@ export default function Mapa({
     <div className="relative">
       <div
         ref={contenedor}
-        className="h-[62dvh] w-full overflow-hidden rounded-3xl border border-borde"
+        className="h-[62dvh] w-full overflow-hidden rounded-3xl border border-borde bg-arena/50"
       />
+
+      {fallo && (
+        <p className="pointer-events-none absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-sm text-tinta-suave">
+          El mapa no ha podido cargarse. Puede ser la conexión: desliza hacia abajo para
+          recargar.
+        </p>
+      )}
 
       <AnimatePresence>
         {elegido && (

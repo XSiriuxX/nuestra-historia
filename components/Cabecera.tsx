@@ -25,7 +25,7 @@ export default function Cabecera({
       <TextoRevelado
         texto={titulo}
         retraso={0.08}
-        className="titulo text-[2.6rem] leading-[1.05] text-tinta"
+        className="titulo peso-entrada text-[2.6rem] leading-[1.05] text-tinta"
       />
       {descripcion && (
         <p className="mt-3 max-w-[34ch] text-[0.95rem] leading-relaxed text-tinta-suave">

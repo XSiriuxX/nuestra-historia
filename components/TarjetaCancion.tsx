@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { Disc3, ChevronDown } from "lucide-react";
+import { Disc3, ChevronDown, Pause, Play } from "lucide-react";
+import { useMusica } from "@/lib/reproductor";
+import { vibrar } from "@/lib/haptica";
 import type { Cancion } from "@/lib/types";
 import { fechaCorta } from "@/lib/fechas";
 
@@ -17,6 +19,8 @@ export default function TarjetaCancion({
   nombreB: string;
 }) {
   const [abierta, setAbierta] = useState(false);
+  const musica = useMusica();
+  const suena = Boolean(musica?.sonando && musica.actual?.id === cancion.id);
 
   const dedicatoria =
     cancion.dedicada_por === "ambos"
@@ -37,8 +41,38 @@ export default function TarjetaCancion({
           {cancion.portada_url ? (
             <Image src={cancion.portada_url} alt="" fill sizes="64px" className="object-cover" />
           ) : (
-            <span className="grid size-full place-items-center text-rosa">
+            <motion.span
+              animate={suena ? { rotate: 360 } : { rotate: 0 }}
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              className="grid size-full place-items-center text-rosa"
+            >
               <Disc3 size={24} strokeWidth={1.4} />
+            </motion.span>
+          )}
+
+          {cancion.audio_url && (
+            <span
+              role="button"
+              tabIndex={0}
+              aria-label={suena ? `Pausar ${cancion.titulo}` : `Escuchar ${cancion.titulo}`}
+              onClick={(ev) => {
+                ev.stopPropagation();
+                vibrar("toque");
+                musica?.poner(cancion);
+              }}
+              onKeyDown={(ev) => {
+                if (ev.key === "Enter" || ev.key === " ") {
+                  ev.stopPropagation();
+                  musica?.poner(cancion);
+                }
+              }}
+              className="absolute inset-0 grid place-items-center bg-[#1b1012]/35 text-white backdrop-blur-[1px] active:scale-95"
+            >
+              {suena ? (
+                <Pause size={18} fill="currentColor" />
+              ) : (
+                <Play size={18} fill="currentColor" className="translate-x-px" />
+              )}
             </span>
           )}
         </span>
@@ -74,16 +108,37 @@ export default function TarjetaCancion({
               {cancion.fecha && (
                 <p className="text-xs text-tinta-suave">{fechaCorta(cancion.fecha)}</p>
               )}
-              {cancion.spotify_id && (
-                <iframe
-                  title={`${cancion.titulo} en Spotify`}
-                  src={`https://open.spotify.com/embed/track/${cancion.spotify_id}?theme=0`}
-                  width="100%"
-                  height="80"
-                  loading="lazy"
-                  allow="encrypted-media; clipboard-write"
-                  className="rounded-xl border-0"
-                />
+              {cancion.audio_url ? (
+                <button
+                  type="button"
+                  onClick={(ev) => {
+                    ev.stopPropagation();
+                    vibrar("toque");
+                    musica?.poner(cancion);
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-rosa py-2.5 text-sm font-medium text-white active:opacity-80"
+                >
+                  {suena ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+                  {suena ? "Pausar" : "Escucharla entera"}
+                </button>
+              ) : (
+                cancion.spotify_id && (
+                  <>
+                    <iframe
+                      title={`${cancion.titulo} en Spotify`}
+                      src={`https://open.spotify.com/embed/track/${cancion.spotify_id}?theme=0`}
+                      width="100%"
+                      height="80"
+                      loading="lazy"
+                      allow="encrypted-media; clipboard-write"
+                      className="rounded-xl border-0"
+                    />
+                    <p className="text-[11px] text-tinta-suave">
+                      Spotify solo deja oír 30 segundos aquí. Sube el archivo desde el panel y
+                      suena entera.
+                    </p>
+                  </>
+                )
               )}
             </div>
           </motion.div>

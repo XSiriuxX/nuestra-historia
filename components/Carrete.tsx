@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import Corazones, { type Estallido } from "./Corazones";
 import { fechaBonita } from "@/lib/fechas";
 import { vibrar } from "@/lib/haptica";
 import type { Medio } from "@/lib/types";
@@ -78,6 +79,9 @@ function Interior({
   const [grandeLista, setGrandeLista] = useState(false);
   const [cerrando, setCerrando] = useState(false);
   const [chrome, setChrome] = useState(true);
+  const [estallidos, setEstallidos] = useState<Estallido[]>([]);
+  const ultimoToque = useRef<{ t: number; x: number; y: number } | null>(null);
+  const esperandoToque = useRef<number | null>(null);
 
   // Colocarse en la foto tocada y preparar el vuelo, todo antes de pintar
   useLayoutEffect(() => {
@@ -165,7 +169,31 @@ function Interior({
         ref={scroller}
         className="h-dvh w-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
         style={{ scrollbarWidth: "none" }}
-        onClick={() => setChrome((v) => !v)}
+        onClick={(e) => {
+          const ahora = Date.now();
+          const previo = ultimoToque.current;
+          const doble =
+            previo &&
+            ahora - previo.t < 320 &&
+            Math.hypot(e.clientX - previo.x, e.clientY - previo.y) < 48;
+
+          if (doble) {
+            if (esperandoToque.current) window.clearTimeout(esperandoToque.current);
+            ultimoToque.current = null;
+            vibrar("exito");
+            const id = ahora;
+            setEstallidos((v) => [...v, { id, x: e.clientX, y: e.clientY }]);
+            window.setTimeout(
+              () => setEstallidos((v) => v.filter((x) => x.id !== id)),
+              1500,
+            );
+            return;
+          }
+
+          ultimoToque.current = { t: ahora, x: e.clientX, y: e.clientY };
+          // se espera por si llega un segundo toque, para no parpadear
+          esperandoToque.current = window.setTimeout(() => setChrome((v) => !v), 300);
+        }}
       >
         {medios.map((m, i) => (
           <div key={m.id} className="grid h-dvh w-full snap-start place-items-center">
@@ -203,6 +231,8 @@ function Interior({
           </div>
         ))}
       </div>
+
+      <Corazones estallidos={estallidos} />
 
       {/* La foto que viaja entre la miniatura y la pantalla completa */}
       <AnimatePresence>

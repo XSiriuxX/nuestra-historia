@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import Hoja from "./Hoja";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
+import SubidaAudio from "./SubidaAudio";
+import BuscadorLugar from "./BuscadorLugar";
 import { actualizarFila, borrarFilas } from "@/lib/admin-cliente";
 import { vibrar } from "@/lib/haptica";
 import {
@@ -196,6 +198,10 @@ export default function EditorFichas({
               <Campo etiqueta="Artista">
                 <Entrada required value={campo("artista")} onChange={(e) => poner("artista", e.target.value)} />
               </Campo>
+              <SubidaAudio
+                url={(borrador.audio_url as string | null) ?? null}
+                alCambiar={(d) => setBorrador((b) => ({ ...b, ...d }))}
+              />
               <Campo etiqueta="ID de Spotify">
                 <Entrada value={campo("spotify_id")} onChange={(e) => poner("spotify_id", e.target.value)} />
               </Campo>
@@ -210,6 +216,19 @@ export default function EditorFichas({
 
           {clase === "lugares" && (
             <>
+              <BuscadorLugar
+                lat={Number(borrador.lat)}
+                lng={Number(borrador.lng)}
+                alElegir={(h) =>
+                  setBorrador((b) => ({
+                    ...b,
+                    lat: h.lat,
+                    lng: h.lng,
+                    ciudad: b.ciudad || h.ciudad,
+                    pais: b.pais || h.pais,
+                  }))
+                }
+              />
               <Campo etiqueta="Nombre">
                 <Entrada required value={campo("nombre")} onChange={(e) => poner("nombre", e.target.value)} />
               </Campo>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Layers, SlidersHorizontal } from "lucide-react";
+import BuscadorLugar from "./BuscadorLugar";
 import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
@@ -359,6 +360,20 @@ function FormLugar() {
         if (ok) setF({ ...f, nombre: "", ciudad: "", coords: "", nota: "" });
       }}
     >
+      <BuscadorLugar
+        lat={f.coords ? Number(f.coords.split(",")[0]) : null}
+        lng={f.coords ? Number(f.coords.split(",")[1]) : null}
+        alElegir={(h) =>
+          setF((v) => ({
+            ...v,
+            nombre: v.nombre || h.nombre,
+            ciudad: v.ciudad || (h.ciudad ?? ""),
+            pais: v.pais || (h.pais ?? ""),
+            coords: `${h.lat.toFixed(6)}, ${h.lng.toFixed(6)}`,
+          }))
+        }
+      />
+
       <Campo etiqueta="Nombre del sitio">
         <Entrada required value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
       </Campo>
