@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { MapPinPlus, Sparkles } from "lucide-react";
+import Foto from "../Foto";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { agrupar, nombrarCoordenadas, type Grupo } from "@/lib/geo";
 import { actualizarVarias } from "@/lib/admin-cliente";
@@ -28,6 +29,8 @@ export default function LugaresDetectados({
   const [f, setF] = useState({ nombre: "", ciudad: "", pais: "" });
   const [trabajando, setTrabajando] = useState(false);
   const [buscandoNombre, setBuscandoNombre] = useState(false);
+
+  const porId = useMemo(() => new Map(medios.map((m) => [m.id, m])), [medios]);
 
   const grupos = useMemo(() => {
     const sueltas = medios
@@ -105,7 +108,8 @@ export default function LugaresDetectados({
         {grupos.length === 1
           ? "Hay un sitio donde se tomaron varias fotos."
           : `Hay ${grupos.length} sitios donde se tomaron varias fotos.`}{" "}
-        Ponles nombre y se enganchan solas.
+        Toca «nombrar», escribe cómo se llama y esas fotos quedan ligadas a ese
+        lugar en el mapa.
       </p>
 
       <ul className="mt-3 space-y-2">
@@ -114,18 +118,43 @@ export default function LugaresDetectados({
             <button
               type="button"
               onClick={() => abrir(g)}
-              className="flex w-full items-center gap-3 rounded-xl border border-borde bg-marfil px-3.5 py-3 text-left active:bg-arena"
+              className="w-full rounded-xl border border-borde bg-marfil p-3 text-left active:bg-arena"
             >
-              <MapPinPlus size={16} className="shrink-0 text-rosa-profundo" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm text-tinta">
-                  {g.puntos.length} fotos aquí
+              <span className="flex items-center gap-2.5">
+                <MapPinPlus size={15} className="shrink-0 text-rosa-profundo" aria-hidden />
+                <span className="min-w-0 flex-1 text-sm text-tinta">
+                  Estas {g.puntos.length} fotos se tomaron aquí
                 </span>
-                <span className="block text-[11px] tabular-nums text-tinta-suave">
-                  {g.lat.toFixed(4)}, {g.lng.toFixed(4)}
+                <span className="shrink-0 rounded-full bg-rosa px-3 py-1 text-xs font-medium text-white">
+                  nombrar
                 </span>
               </span>
-              <span className="shrink-0 text-xs text-rosa-profundo">nombrar</span>
+
+              <span className="mt-2.5 flex gap-1.5 overflow-hidden">
+                {g.puntos.slice(0, 4).map((p) => {
+                  const m = porId.get(p.id);
+                  return m ? (
+                    <span
+                      key={p.id}
+                      className="relative size-12 shrink-0 overflow-hidden rounded-lg"
+                    >
+                      <Foto
+                        src={m.thumb_url ?? m.url}
+                        alt=""
+                        fill
+                        sizes="56px"
+                        claseContenedor="absolute inset-0"
+                        className="object-cover"
+                      />
+                    </span>
+                  ) : null;
+                })}
+                {g.puntos.length > 4 && (
+                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-arena text-xs text-tinta-suave">
+                    +{g.puntos.length - 4}
+                  </span>
+                )}
+              </span>
             </button>
           </li>
         ))}
@@ -143,11 +172,34 @@ export default function LugaresDetectados({
             void crear();
           }}
         >
-          <Campo etiqueta="Nombre del sitio">
+          {grupo && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {grupo.puntos.map((p) => {
+                const m = porId.get(p.id);
+                return m ? (
+                  <span
+                    key={p.id}
+                    className="relative size-24 shrink-0 overflow-hidden rounded-xl"
+                  >
+                    <Foto
+                      src={m.thumb_url ?? m.url}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      claseContenedor="absolute inset-0"
+                      className="object-cover"
+                    />
+                  </span>
+                ) : null;
+              })}
+            </div>
+          )}
+
+          <Campo etiqueta="¿Cómo se llama este sitio?">
             <Entrada
               required
               autoFocus
-              placeholder={buscandoNombre ? "buscando el nombre…" : "La cafetería de siempre"}
+              placeholder={buscandoNombre ? "mirando qué hay ahí…" : "La cafetería de siempre"}
               value={f.nombre}
               onChange={(e) => setF({ ...f, nombre: e.target.value })}
             />

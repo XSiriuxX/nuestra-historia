@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { Images, Trash2 } from "lucide-react";
 import Hoja from "./Hoja";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
 import SubidaAudio from "./SubidaAudio";
 import BuscadorLugar from "./BuscadorLugar";
+import SelectorFotos from "./SelectorFotos";
 import { actualizarFila, borrarFilas } from "@/lib/admin-cliente";
 import { vibrar } from "@/lib/haptica";
 import {
@@ -64,6 +65,7 @@ export default function EditorFichas({
   const [abierta, setAbierta] = useState<Ficha | null>(null);
   const [borrador, setBorrador] = useState<Record<string, unknown>>({});
   const [trabajando, setTrabajando] = useState(false);
+  const [eligiendoFotos, setEligiendoFotos] = useState(false);
 
   function abrir(x: Ficha) {
     setAbierta(x);
@@ -126,6 +128,15 @@ export default function EditorFichas({
         })}
       </ul>
 
+      {clase === "momentos" && (
+        <SelectorFotos
+          momentId={abierta ? (abierta as Momento).id : null}
+          titulo={abierta ? (abierta as Momento).titulo : ""}
+          abierto={eligiendoFotos}
+          alCerrar={() => setEligiendoFotos(false)}
+        />
+      )}
+
       <Hoja
         abierta={abierta !== null}
         titulo={abierta ? resumen(clase, abierta).titulo : ""}
@@ -187,6 +198,15 @@ export default function EditorFichas({
                 />
                 Destacado
               </label>
+
+              <button
+                type="button"
+                onClick={() => setEligiendoFotos(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-borde bg-marfil py-3 text-sm text-tinta active:bg-arena"
+              >
+                <Images size={16} className="text-rosa-profundo" aria-hidden />
+                Elegir las fotos de este momento
+              </button>
             </>
           )}
 

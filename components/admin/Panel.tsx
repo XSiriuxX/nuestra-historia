@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
 import SubidaMedios from "./SubidaMedios";
+import SelectorFotos from "./SelectorFotos";
 import { ETIQUETA_TIPO, type Cancion, type Lugar, type Momento, type TipoMomento } from "@/lib/types";
 
 const PESTANAS = ["Momento", "Fotos", "Canción", "Lugar", "Carta"] as const;
@@ -122,16 +123,16 @@ function useGuardar() {
       return false;
     }
     setCargando(true);
-    const { error } = await sb.from(tabla).insert(fila);
+    const { data, error } = await sb.from(tabla).insert(fila).select("id").single();
     setCargando(false);
 
     if (error) {
       toast.error(error.message);
-      return false;
+      return null;
     }
     toast.success(exito);
     router.refresh();
-    return true;
+    return (data?.id as string) ?? null;
   }
 
   return { cargando, guardar };
@@ -148,12 +149,14 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
     song_id: "",
     destacado: false,
   });
+  const [reciente, setReciente] = useState<{ id: string; titulo: string } | null>(null);
 
   return (
     <form
       className="space-y-4"
       onSubmit={async (e) => {
         e.preventDefault();
+        const titulo = f.titulo;
         const ok = await guardar(
           "moments",
           {
@@ -167,9 +170,18 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
           },
           "Momento guardado",
         );
-        if (ok) setF({ ...f, titulo: "", relato: "" });
+        if (ok) {
+          setReciente({ id: ok, titulo });
+          setF({ ...f, titulo: "", relato: "" });
+        }
       }}
     >
+      <SelectorFotos
+        momentId={reciente?.id ?? null}
+        titulo={reciente?.titulo ?? ""}
+        abierto={reciente !== null}
+        alCerrar={() => setReciente(null)}
+      />
       <Campo etiqueta="Fecha">
         <Entrada
           type="date"
