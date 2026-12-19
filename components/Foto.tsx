@@ -26,7 +26,10 @@ export default function Foto({
       />
       <Image
         {...props}
-        onLoad={() => setCargada(true)}
+        onLoad={(e) => {
+          setCargada(true);
+          props.onLoad?.(e);
+        }}
         className={`${className} transition-[opacity,transform,filter] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
           cargada ? "scale-100 opacity-100 blur-0" : "scale-[1.04] opacity-0 blur-md"
         }`}

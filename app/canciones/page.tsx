@@ -3,6 +3,7 @@ import TarjetaCancion from "@/components/TarjetaCancion";
 import Vacio from "@/components/Vacio";
 import Revelar from "@/components/Revelar";
 import { getAjustes, getCanciones } from "@/lib/datos";
+import Pagina from "@/components/Pagina";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Canciones" };
@@ -17,38 +18,40 @@ export default async function PaginaCanciones() {
   ].filter((b) => b.lista.length > 0);
 
   return (
-    <>
-      <Cabecera
-        sobretitulo="nuestra banda sonora"
-        titulo="Canciones"
-        descripcion="Las que nos dedicamos y las que son de los dos."
-      />
-
-      {canciones.length === 0 ? (
-        <Vacio
-          titulo="Todavía no hay canciones"
-          texto="Busca en el chat los enlaces de Spotify que os habéis mandado: están casi todas ahí."
+    <Pagina>
+      <>
+        <Cabecera
+          sobretitulo="nuestra banda sonora"
+          titulo="Canciones"
+          descripcion="Las que nos dedicamos y las que son de los dos."
         />
-      ) : (
-        <div className="space-y-9 px-6">
-          {bloques.map((b) => (
-            <section key={b.clave}>
-              <h2 className="capitular mb-3 text-tinta-suave">{b.titulo}</h2>
-              <div className="space-y-3">
-                {b.lista.map((c, i) => (
-                  <Revelar key={c.id} retraso={Math.min(i, 5) * 0.05}>
-                    <TarjetaCancion
-                      cancion={c}
-                      nombreA={ajustes.nombre_a}
-                      nombreB={ajustes.nombre_b}
-                    />
-                  </Revelar>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
-    </>
+
+        {canciones.length === 0 ? (
+          <Vacio
+            titulo="Todavía no hay canciones"
+            texto="Busca en el chat los enlaces de Spotify que os habéis mandado: están casi todas ahí."
+          />
+        ) : (
+          <div className="space-y-9 px-6">
+            {bloques.map((b) => (
+              <section key={b.clave}>
+                <h2 className="capitular mb-3 text-tinta-suave">{b.titulo}</h2>
+                <div className="space-y-3">
+                  {b.lista.map((c, i) => (
+                    <Revelar key={c.id} retraso={Math.min(i, 5) * 0.05}>
+                      <TarjetaCancion
+                        cancion={c}
+                        nombreA={ajustes.nombre_a}
+                        nombreB={ajustes.nombre_b}
+                      />
+                    </Revelar>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </>
+    </Pagina>
   );
 }

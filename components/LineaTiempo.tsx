@@ -106,6 +106,7 @@ export default function LineaTiempo({
             <li
               key={`h-${e.hito.dias}`}
               data-anio={e.fecha.getFullYear()}
+              style={{ zIndex: 60 + i }}
               className="relative pl-10"
             >
               <Revelar retraso={Math.min(i, 6) * 0.03}>
@@ -115,14 +116,17 @@ export default function LineaTiempo({
                 >
                   ✦
                 </span>
-                <p className="capitular pt-2.5 text-oro">{e.hito.etiqueta}</p>
+                <p className="capitular inline-block rounded-full border border-oro/25 bg-crema px-3.5 py-1.5 text-oro shadow-[0_2px_10px_-4px_rgba(72,49,54,0.3)]">
+                  {e.hito.etiqueta}
+                </p>
               </Revelar>
             </li>
           ) : (
             <li
               key={e.momento.id}
               data-anio={e.fecha.getFullYear()}
-              className="relative pl-10"
+              style={{ top: `calc(3.4rem + ${Math.min(i, 8) * 6}px)`, zIndex: 10 + i }}
+              className="apilada relative pl-10"
             >
               <Revelar retraso={Math.min(i, 6) * 0.04} lado={i % 2 === 0 ? "izq" : "der"}>
                 <span
@@ -131,7 +135,11 @@ export default function LineaTiempo({
                 >
                   {ICONO_TIPO[e.momento.tipo]}
                 </span>
-                <Link href={`/momento/${e.momento.id}`} className="tarjeta block overflow-hidden">
+                <Link
+                  href={`/momento/${e.momento.id}`}
+                  transitionTypes={["nav-adelante"]}
+                  className="tarjeta block overflow-hidden"
+                >
                   {e.portada && (
                     <Foto
                       src={e.portada.thumb_url ?? e.portada.url}

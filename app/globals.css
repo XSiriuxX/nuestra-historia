@@ -167,3 +167,122 @@ body::before {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   Transiciones entre pantallas
+   Avanzar desliza el contenido hacia la izquierda; volver, a la derecha.
+   La barra de abajo se queda quieta: es el punto de referencia.
+   --------------------------------------------------------------- */
+
+::view-transition-old(.nav-adelante) {
+  --corrimiento: -60px;
+  animation:
+    150ms ease-in both desvanecer reverse,
+    400ms ease-in-out both correr reverse;
+}
+::view-transition-new(.nav-adelante) {
+  --corrimiento: 60px;
+  animation:
+    210ms ease-out 150ms both desvanecer,
+    400ms ease-in-out both correr;
+}
+
+::view-transition-old(.nav-atras) {
+  --corrimiento: 60px;
+  animation:
+    150ms ease-in both desvanecer reverse,
+    400ms ease-in-out both correr reverse;
+}
+::view-transition-new(.nav-atras) {
+  --corrimiento: -60px;
+  animation:
+    210ms ease-out 150ms both desvanecer,
+    400ms ease-in-out both correr;
+}
+
+@keyframes desvanecer {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes correr {
+  from {
+    translate: var(--corrimiento);
+  }
+  to {
+    translate: 0;
+  }
+}
+
+/* La barra de navegación no se mueve con el contenido */
+::view-transition-group(barra) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(barra) {
+  display: none;
+}
+::view-transition-new(barra) {
+  animation: none;
+}
+
+/* Que se pueda seguir tocando mientras la transición corre */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+.quieto ::view-transition-old(*),
+.quieto ::view-transition-new(*),
+.quieto ::view-transition-group(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+/* ---------------------------------------------------------------
+   Historia: las tarjetas se quedan pegadas y la siguiente se les
+   monta encima, como una baraja que se va cerrando al bajar.
+   --------------------------------------------------------------- */
+
+.apilada {
+  position: sticky;
+}
+
+/* La que queda debajo encoge y se apaga. Solo donde el navegador sabe
+   atar una animación al scroll; donde no, se queda el apilado a secas. */
+@supports (animation-timeline: view()) {
+  .apilada > * {
+    animation: hundirse linear both;
+    animation-timeline: view();
+    animation-range: exit-crossing 0% exit-crossing 100%;
+    transform-origin: 50% 0%;
+  }
+}
+
+@keyframes hundirse {
+  to {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+}
+
+.quieto .apilada {
+  position: static;
+}
+.quieto .apilada > * {
+  animation: none;
+}

@@ -3,12 +3,7 @@
 import { useMemo, useState } from "react";
 import Foto from "./Foto";
 import { motion } from "motion/react";
-import Lightbox from "yet-another-react-lightbox";
-import Zoom from "yet-another-react-lightbox/plugins/zoom";
-import Captions from "yet-another-react-lightbox/plugins/captions";
-import Video from "yet-another-react-lightbox/plugins/video";
-import "yet-another-react-lightbox/styles.css";
-import "yet-another-react-lightbox/plugins/captions.css";
+import Carrete, { type Origen } from "./Carrete";
 import { Play } from "lucide-react";
 import type { Medio } from "@/lib/types";
 import { mesBonito } from "@/lib/fechas";
@@ -24,29 +19,7 @@ export default function Galeria({
   medios: Medio[];
   agrupado?: boolean;
 }) {
-  const [abierto, setAbierto] = useState(-1);
-
-  const diapositivas = useMemo(
-    () =>
-      medios.map((m) =>
-        m.tipo === "video"
-          ? {
-              type: "video" as const,
-              width: m.ancho ?? 1280,
-              height: m.alto ?? 720,
-              poster: m.thumb_url ?? undefined,
-              description: m.pie ?? undefined,
-              sources: [{ src: m.url, type: "video/mp4" }],
-            }
-          : {
-              src: m.url,
-              width: m.ancho ?? 1200,
-              height: m.alto ?? 1600,
-              description: m.pie ?? undefined,
-            },
-      ),
-    [medios],
-  );
+  const [origen, setOrigen] = useState<Origen | null>(null);
 
   const grupos = useMemo(() => {
     if (!agrupado) return [{ clave: "", titulo: "", items: medios }];
@@ -64,6 +37,9 @@ export default function Galeria({
         items,
       }));
   }, [medios, agrupado]);
+
+  // El índice que usa el carrete tiene que seguir el orden en que se pintan
+  const ordenados = useMemo(() => grupos.flatMap((g) => g.items), [grupos]);
 
   let indiceGlobal = -1;
 
@@ -83,7 +59,10 @@ export default function Galeria({
                   <motion.button
                     key={m.id}
                     type="button"
-                    onClick={() => setAbierto(i)}
+                    data-foto={m.id}
+                    onClick={(e) =>
+                      setOrigen({ indice: i, rect: e.currentTarget.getBoundingClientRect() })
+                    }
                     whileTap={{ scale: 0.96 }}
                     className="group relative aspect-square overflow-hidden rounded-lg bg-arena"
                     aria-label={m.pie ?? "Abrir foto"}
@@ -109,18 +88,8 @@ export default function Galeria({
         ))}
       </div>
 
-      <Lightbox
-        open={abierto >= 0}
-        index={Math.max(abierto, 0)}
-        close={() => setAbierto(-1)}
-        slides={diapositivas}
-        plugins={[Zoom, Captions, Video]}
-        zoom={{ maxZoomPixelRatio: 3, doubleTapDelay: 250 }}
-        captions={{ descriptionTextAlign: "center" }}
-        controller={{ closeOnPullDown: true, closeOnBackdropClick: true }}
-        styles={{ container: { backgroundColor: "rgba(23,16,18,0.96)" } }}
-        animation={{ fade: 250, swipe: 420 }}
-      />
+      <Carrete medios={ordenados} origen={origen} alCerrar={() => setOrigen(null)} />
+
     </>
   );
 }

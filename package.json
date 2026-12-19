@@ -31,8 +31,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-dropzone": "^20.2.1",
-    "sonner": "^2.0.8",
-    "yet-another-react-lightbox": "^3.33.2"
+    "sonner": "^2.0.8"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
