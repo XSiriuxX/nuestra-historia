@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import Foto from "./Foto";
 import Revelar from "./Revelar";
@@ -137,7 +137,7 @@ export default function LineaTiempo({
                 </span>
                 <Link
                   href={`/momento/${e.momento.id}`}
-                  transitionTypes={["nav-adelante"]}
+                  direccion="adelante"
                   className="tarjeta block overflow-hidden"
                 >
                   {e.portada && (

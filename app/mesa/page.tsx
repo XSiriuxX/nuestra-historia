@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { ArrowLeft } from "lucide-react";
 import Mesa from "@/components/Mesa";
 import Vacio from "@/components/Vacio";
@@ -17,7 +17,7 @@ export default async function PaginaMesa() {
         <header className="px-6 pt-[max(2.5rem,env(safe-area-inset-top))] pb-5">
           <Link
             href="/galeria"
-            transitionTypes={["nav-atras"]}
+            direccion="atras"
             className="mb-3 inline-flex items-center gap-1.5 text-xs text-tinta-suave active:opacity-70"
           >
             <ArrowLeft size={14} /> Galería

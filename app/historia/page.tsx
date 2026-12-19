@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Images } from "lucide-react";
 import Cabecera from "@/components/Cabecera";
 import LineaTiempo from "@/components/LineaTiempo";
@@ -35,7 +35,7 @@ export default async function Historia() {
         <div className="px-6 pb-6">
           <Link
             href="/galeria"
-            transitionTypes={["nav-adelante"]}
+            direccion="adelante"
             className="flex items-center justify-center gap-2 rounded-full border border-borde bg-marfil py-3 text-sm font-medium text-tinta transition-colors active:bg-arena"
           >
             <Images size={16} className="text-rosa-profundo" aria-hidden />

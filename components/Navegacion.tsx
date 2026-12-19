@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { Heart, Images, Music, MapPin, Mail } from "lucide-react";
@@ -39,7 +39,7 @@ export default function Navegacion() {
             <Link
               key={href}
               href={href}
-              transitionTypes={[i > indiceActual ? "nav-adelante" : "nav-atras"]}
+              direccion={i > indiceActual ? "adelante" : "atras"}
               aria-current={activa ? "page" : undefined}
               className="relative flex flex-1 flex-col items-center gap-1 rounded-[1.4rem] px-1 py-2.5"
             >

@@ -141,17 +141,19 @@ function useGuardar() {
   return { cargando, guardar };
 }
 
+const MOMENTO_VACIO = {
+  fecha: "",
+  titulo: "",
+  relato: "",
+  tipo: "momento" as TipoMomento,
+  place_id: "",
+  song_id: "",
+  destacado: false,
+};
+
 function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Cancion[] }) {
   const { cargando, guardar } = useGuardar();
-  const [f, setF] = useState({
-    fecha: "",
-    titulo: "",
-    relato: "",
-    tipo: "momento" as TipoMomento,
-    place_id: "",
-    song_id: "",
-    destacado: false,
-  });
+  const [f, setF] = useState(MOMENTO_VACIO);
   const [fotos, setFotos] = useState<string[]>([]);
   const [eligiendo, setEligiendo] = useState(false);
 
@@ -175,7 +177,7 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
         );
         if (!ok) return;
         if (fotos.length > 0) await ligarFotos(ok, fotos);
-        setF({ ...f, titulo: "", relato: "" });
+        setF(MOMENTO_VACIO);
         setFotos([]);
       }}
     >
@@ -267,16 +269,18 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
   );
 }
 
+const CANCION_VACIA = {
+  titulo: "",
+  artista: "",
+  spotify: "",
+  dedicada_por: "ambos",
+  motivo: "",
+  fecha: "",
+};
+
 function FormCancion({ nombreA, nombreB }: { nombreA: string; nombreB: string }) {
   const { cargando, guardar } = useGuardar();
-  const [f, setF] = useState({
-    titulo: "",
-    artista: "",
-    spotify: "",
-    dedicada_por: "ambos",
-    motivo: "",
-    fecha: "",
-  });
+  const [f, setF] = useState(CANCION_VACIA);
 
   /** Acepta la URL entera de Spotify o solo el id. */
   function idSpotify(valor: string) {
@@ -303,7 +307,7 @@ function FormCancion({ nombreA, nombreB }: { nombreA: string; nombreB: string })
           },
           "Canción guardada",
         );
-        if (ok) setF({ ...f, titulo: "", artista: "", spotify: "", motivo: "" });
+        if (ok) setF(CANCION_VACIA);
       }}
     >
       <Campo etiqueta="Título">
@@ -350,17 +354,19 @@ function FormCancion({ nombreA, nombreB }: { nombreA: string; nombreB: string })
   );
 }
 
+const LUGAR_VACIO = {
+  nombre: "",
+  ciudad: "",
+  pais: "",
+  coords: "",
+  visitado: true,
+  fecha: "",
+  nota: "",
+};
+
 function FormLugar() {
   const { cargando, guardar } = useGuardar();
-  const [f, setF] = useState({
-    nombre: "",
-    ciudad: "",
-    pais: "",
-    coords: "",
-    visitado: true,
-    fecha: "",
-    nota: "",
-  });
+  const [f, setF] = useState(LUGAR_VACIO);
 
   return (
     <form
@@ -385,7 +391,7 @@ function FormLugar() {
           },
           "Lugar guardado",
         );
-        if (ok) setF({ ...f, nombre: "", ciudad: "", coords: "", nota: "" });
+        if (ok) setF(LUGAR_VACIO);
       }}
     >
       <BuscadorLugar
@@ -449,7 +455,8 @@ function FormLugar() {
 
 function FormCarta({ nombreA, nombreB }: { nombreA: string; nombreB: string }) {
   const { cargando, guardar } = useGuardar();
-  const [f, setF] = useState({ de: nombreA, titulo: "", cuerpo: "", abrir_el: "" });
+  const vacia = { de: nombreA, titulo: "", cuerpo: "", abrir_el: "" };
+  const [f, setF] = useState(vacia);
 
   return (
     <form
@@ -461,7 +468,7 @@ function FormCarta({ nombreA, nombreB }: { nombreA: string; nombreB: string }) {
           { de: f.de, titulo: f.titulo, cuerpo: f.cuerpo, abrir_el: f.abrir_el },
           "Carta guardada",
         );
-        if (ok) setF({ ...f, titulo: "", cuerpo: "" });
+        if (ok) setF(vacia);
       }}
     >
       <Campo etiqueta="De">

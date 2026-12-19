@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { ArrowRight } from "lucide-react";
 import {
   getAjustes,
@@ -91,7 +91,7 @@ export default async function Inicio() {
                 <Revelar key={m.id} retraso={i * 0.06}>
                   <Link
                     href={`/momento/${m.id}`}
-                    transitionTypes={["nav-adelante"]}
+                    direccion="adelante"
                     className="tarjeta flex items-center gap-4 p-4 transition-colors active:bg-arena"
                   >
                     <span className="titulo shrink-0 text-3xl text-rosa">{aniosDesde(m.fecha)}</span>
@@ -113,7 +113,7 @@ export default async function Inicio() {
           <section className="mt-10 px-6">
             <h2 className="capitular pb-3 text-tinta-suave">La foto de hoy</h2>
             <Revelar>
-              <Link href="/galeria" transitionTypes={["nav-adelante"]} className="block">
+              <Link href="/galeria" direccion="adelante" className="block">
                 <span className="relative block">
                   <Foto
                     src={fotoDia.thumb_url ?? fotoDia.url}
@@ -144,7 +144,7 @@ export default async function Inicio() {
               <Revelar key={e.etiqueta} retraso={i * 0.07}>
                 <Link
                   href={e.href}
-                  transitionTypes={["nav-adelante"]}
+                  direccion="adelante"
                   className="tarjeta block px-2 py-5 text-center"
                 >
                   <span className="titulo block text-[1.9rem] leading-none text-tinta">{e.n}</span>

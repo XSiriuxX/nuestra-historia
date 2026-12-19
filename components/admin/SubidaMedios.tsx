@@ -128,7 +128,18 @@ export default function SubidaMedios({
           );
         }
       }
-      if (bien < archivos.length) toast.error("Algunos archivos fallaron");
+
+      if (bien < archivos.length) {
+        // Si algo falló se deja todo como está, para ver qué fue
+        toast.error("Algunos archivos fallaron");
+        return;
+      }
+
+      // Salió bien entero: el formulario se vacía para la siguiente tanda
+      setEstados([]);
+      setMomentId("");
+      setPlaceId("");
+      setFecha("");
     },
     [fecha, momentId, placeId, lugares],
   );

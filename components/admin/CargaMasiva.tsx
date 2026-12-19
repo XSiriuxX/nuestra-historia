@@ -394,6 +394,22 @@ export default function CargaMasiva({
               )}
             </div>
 
+            {/* Terminada la tanda, vaciar para empezar otra sin recargar */}
+            {!trabajando && resumen.hechos > 0 && pendientes === 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setItems([]);
+                  setMomentId("");
+                  setPlaceId("");
+                  ubicadas.current = 0;
+                }}
+                className="w-full rounded-full border border-borde bg-marfil py-3 text-sm text-tinta-suave active:bg-arena"
+              >
+                Empezar otra tanda
+              </button>
+            )}
+
             <ul className="max-h-80 space-y-1.5 overflow-y-auto">
               {items.map((i) => (
                 <li

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Music } from "lucide-react";
 import Galeria from "@/components/Galeria";
@@ -20,7 +20,7 @@ export default async function PaginaMomento({ params }: { params: Promise<{ id: 
         <div className="px-6 pt-[max(2rem,env(safe-area-inset-top))]">
           <Link
             href="/historia"
-            transitionTypes={["nav-atras"]}
+            direccion="atras"
             className="inline-flex items-center gap-1.5 text-sm text-tinta-suave transition-colors active:text-tinta"
           >
             <ArrowLeft size={15} aria-hidden />
@@ -47,7 +47,7 @@ export default async function PaginaMomento({ params }: { params: Promise<{ id: 
             {momento.lugar && (
               <Link
                 href="/mapa"
-                transitionTypes={["nav-adelante"]}
+                direccion="adelante"
                 className="tarjeta flex items-center gap-3 p-4"
               >
                 <MapPin size={17} className="shrink-0 text-rosa-profundo" aria-hidden />

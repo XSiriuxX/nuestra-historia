@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Circle } from "lucide-react";
 import Foto from "../Foto";
@@ -44,36 +44,43 @@ export default function SelectorFotos({
   const [elegidas, setElegidas] = useState<Set<string>>(new Set());
   const [guardando, setGuardando] = useState(false);
 
-  const cargar = useCallback(async () => {
-    const sb = supabaseNavegador();
-    if (!sb) {
-      toast.error("Falta configurar Supabase");
-      return;
-    }
-    const { data, error } = await sb
-      .from("media")
-      .select("id,url,thumb_url,fecha,tipo,moment_id")
-      .order("fecha", { ascending: false, nullsFirst: false })
-      .limit(500);
-
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    const lista = (data ?? []) as Ligera[];
-    setMedios(lista);
-    setElegidas(
-      new Set(
-        yaElegidas ?? lista.filter((m) => momentId && m.moment_id === momentId).map((m) => m.id),
-      ),
-    );
-  }, [momentId, yaElegidas]);
-
   // Se recarga cada vez que se abre: así refleja lo que se haya subido
   // mientras tanto, y de paso vuelve a marcar lo que toca.
   useEffect(() => {
-    if (abierto) void cargar();
-  }, [abierto, cargar]);
+    if (!abierto) return;
+    let vivo = true;
+
+    void (async () => {
+      const sb = supabaseNavegador();
+      if (!sb) {
+        toast.error("Falta configurar Supabase");
+        return;
+      }
+      const { data, error } = await sb
+        .from("media")
+        .select("id,url,thumb_url,fecha,tipo,moment_id")
+        .order("fecha", { ascending: false, nullsFirst: false })
+        .limit(500);
+
+      if (!vivo) return;
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      const lista = (data ?? []) as Ligera[];
+      setMedios(lista);
+      setElegidas(
+        new Set(
+          yaElegidas ?? lista.filter((m) => momentId && m.moment_id === momentId).map((m) => m.id),
+        ),
+      );
+    })();
+
+    return () => {
+      vivo = false;
+    };
+  }, [abierto, momentId, yaElegidas]);
 
   async function confirmar() {
     setGuardando(true);

@@ -1,22 +1,15 @@
 import { ViewTransition } from "react";
 
 /**
- * Envoltorio de cada pantalla. Hace que al cambiar de pestaña el contenido
- * entre y salga hacia el lado que toca: hacia la izquierda si avanzas,
- * hacia la derecha si vuelves.
+ * Envoltorio de cada pantalla.
  *
- * Va en cada page.tsx y no en el layout: los layouts no se desmontan al
- * navegar, así que ahí las animaciones de entrada y salida nunca saltan.
+ * No anima nada por sí mismo: quien se mueve es la raíz, con las reglas de
+ * globals.css. Está aquí porque es lo que hace que React trate el cambio de
+ * pantalla como una transición y le llegue la dirección que marca el enlace.
  */
-const DIRECCION = {
-  "nav-adelante": "nav-adelante",
-  "nav-atras": "nav-atras",
-  default: "none",
-} as const;
-
 export default function Pagina({ children }: { children: React.ReactNode }) {
   return (
-    <ViewTransition enter={DIRECCION} exit={DIRECCION} default="none">
+    <ViewTransition default="none">
       <div>{children}</div>
     </ViewTransition>
   );
