@@ -14,9 +14,14 @@ export default function Foto({
 }: ImageProps & { claseContenedor?: string }) {
   const [cargada, setCargada] = useState(false);
 
+  // Si quien la usa ya coloca el hueco (absolute, fixed...), no se le añade
+  // `relative`: las dos clases pesan igual y ganaba la nuestra, dejando el
+  // hueco sin medidas y la foto sin pintar.
+  const yaColocada = /\b(absolute|fixed|sticky|static)\b/.test(claseContenedor);
+
   return (
     <span
-      className={`relative block overflow-hidden bg-arena ${claseContenedor}`}
+      className={`${yaColocada ? "" : "relative"} block overflow-hidden bg-arena ${claseContenedor}`}
       aria-hidden={props.alt === "" ? true : undefined}
     >
       <span
