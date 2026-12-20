@@ -18,9 +18,20 @@ export const metadata: Metadata = {
   applicationName: PAREJA.titulo,
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: PAREJA.titulo,
   },
+  // Sin esto, iOS usa un pantallazo de la web como icono
+  icons: {
+    icon: [
+      { url: "/icono-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icono-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  // Next ya solo pone la etiqueta moderna, y iPhone sigue mirando la suya:
+  // sin ella la app guardada se abre con la barra de Safari encima.
+  other: { "apple-mobile-web-app-capable": "yes" },
   openGraph: {
     title: PAREJA.titulo,
     description: PAREJA.subtitulo,
