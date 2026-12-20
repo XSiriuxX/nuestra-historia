@@ -36,7 +36,7 @@ export default function Cargando({
       {forma === "mapa" && (
         <div className="px-6">
           <span className="esqueleto mx-auto block size-[300px] rounded-full" />
-          <span className="esqueleto mt-6 block h-[50dvh] rounded-3xl" />
+          <span className="esqueleto mt-6 block h-[50svh] rounded-3xl" />
         </div>
       )}
     </div>

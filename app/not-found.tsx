@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NoEncontrado() {
   return (
-    <div className="grid min-h-[70dvh] place-items-center px-8 text-center">
+    <div className="grid min-h-[70svh] place-items-center px-8 text-center">
       <div>
         <p className="titulo text-5xl text-rosa">✦</p>
         <h1 className="titulo mt-4 text-3xl text-tinta">Aquí no hay nada</h1>

@@ -51,7 +51,7 @@ export default function Portada({
   const textoY = useTransform(inc.y, (v) => v * -0.3);
 
   return (
-    <div ref={marco} className="relative h-[78dvh] w-full overflow-hidden">
+    <div ref={marco} className="relative h-[78svh] w-full overflow-hidden">
       <motion.div style={{ y, scale: escala }} className="absolute inset-0 -z-10">
         <motion.div style={{ x: inc.x, y: inc.y }} className="kenburns absolute -inset-7">
         {src ? (

@@ -2,7 +2,7 @@ import Cabecera from "@/components/Cabecera";
 import dynamicImport from "next/dynamic";
 
 const Mapa = dynamicImport(() => import("@/components/Mapa"), {
-  loading: () => <span className="esqueleto block h-[62dvh] rounded-3xl" />,
+  loading: () => <span className="esqueleto block h-[62svh] rounded-3xl" />,
 });
 const Globo = dynamicImport(() => import("@/components/Globo"), {
   loading: () => <span className="esqueleto mx-auto block size-[300px] rounded-full" />,

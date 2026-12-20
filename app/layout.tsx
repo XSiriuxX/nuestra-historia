@@ -49,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Proveedores>
           <ProveedorMusica canciones={canciones}>
             {/* Columna estrecha: pensada para movil, centrada en escritorio */}
-            <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[520px] flex-col">
+            <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-[520px] flex-col">
               <main className="flex-1 pb-36">{children}</main>
               <Navegacion />
             </div>

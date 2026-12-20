@@ -115,7 +115,7 @@ export default function Mapa({
     <div className="relative">
       <div
         ref={contenedor}
-        className="h-[62dvh] w-full overflow-hidden rounded-3xl border border-borde bg-arena/50"
+        className="h-[62svh] w-full overflow-hidden rounded-3xl border border-borde bg-arena/50"
       />
 
       {fallo && (

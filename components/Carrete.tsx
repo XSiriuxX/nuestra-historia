@@ -16,10 +16,8 @@ type Caja = { top: number; left: number; width: number; height: number };
 
 const SUAVE = { duration: 0.42, ease: [0.16, 1, 0.3, 1] as const };
 
-/** Dónde acaba una foto cuando se muestra entera y centrada en la pantalla. */
-function cajaFinal(m: Medio): Caja {
-  const anchoPantalla = window.innerWidth;
-  const altoPantalla = window.innerHeight;
+/** Dónde acaba una foto cuando se muestra entera y centrada en el visor. */
+function cajaFinal(m: Medio, anchoPantalla: number, altoPantalla: number): Caja {
   const proporcion = m.ancho && m.alto ? m.ancho / m.alto : 3 / 4;
   let width = anchoPantalla;
   let height = width / proporcion;
@@ -86,11 +84,13 @@ function Interior({
   // Colocarse en la foto tocada y preparar el vuelo, todo antes de pintar
   useLayoutEffect(() => {
     const caja = scroller.current;
-    if (caja) caja.scrollTop = origen.indice * window.innerHeight;
+    if (!caja) return;
+    const alto = caja.clientHeight;
+    caja.scrollTop = origen.indice * alto;
     setVolando({
       medio: medios[origen.indice],
       desde: deRect(origen.rect),
-      hasta: cajaFinal(medios[origen.indice]),
+      hasta: cajaFinal(medios[origen.indice], caja.clientWidth, alto),
     });
   }, [origen, medios]);
 
@@ -117,7 +117,7 @@ function Interior({
     const alDesplazar = () => {
       window.clearTimeout(tiempo);
       tiempo = window.setTimeout(() => {
-        const i = Math.round(caja.scrollTop / window.innerHeight);
+        const i = Math.round(caja.scrollTop / caja.clientHeight);
         setActual((prev) => (prev === i ? prev : i));
       }, 90);
     };
@@ -133,14 +133,16 @@ function Interior({
     setCerrando(true);
     const medio = medios[actual];
     const destino = document.querySelector<HTMLElement>(`[data-foto="${medio.id}"]`);
+    const caja = scroller.current;
 
-    if (!destino) return alCerrar();
+    if (!destino || !caja) return alCerrar();
 
+    const { clientWidth, clientHeight } = caja;
     destino.scrollIntoView({ block: "center" });
     requestAnimationFrame(() => {
       setVolando({
         medio,
-        desde: cajaFinal(medio),
+        desde: cajaFinal(medio, clientWidth, clientHeight),
         hasta: deRect(destino.getBoundingClientRect()),
       });
     });
@@ -167,7 +169,7 @@ function Interior({
     >
       <div
         ref={scroller}
-        className="h-dvh w-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
+        className="h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
         style={{ scrollbarWidth: "none" }}
         onClick={(e) => {
           const ahora = Date.now();
@@ -196,16 +198,12 @@ function Interior({
         }}
       >
         {medios.map((m, i) => (
-          <div key={m.id} className="grid h-dvh w-full snap-start place-items-center">
+          <div key={m.id} className="grid h-full w-full snap-start place-items-center">
+            {/* La foto ocupa el hueco entero y se contiene dentro: así el
+                sitio donde acaba coincide con lo que calcula cajaFinal. */}
             <div
-              className="relative"
-              style={{
-                width: "100vw",
-                aspectRatio: m.ancho && m.alto ? `${m.ancho}/${m.alto}` : "3/4",
-                maxHeight: "100dvh",
-                maxWidth: "100vw",
-                visibility: i === escondida ? "hidden" : "visible",
-              }}
+              className="relative h-full w-full"
+              style={{ visibility: i === escondida ? "hidden" : "visible" }}
             >
               {m.tipo === "video" ? (
                 <video

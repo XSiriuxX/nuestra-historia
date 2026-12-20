@@ -41,7 +41,7 @@ export default function Hoja({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
-            className="fixed inset-x-0 bottom-0 z-[91] max-h-[88dvh] overflow-y-auto rounded-t-3xl border-t border-borde bg-crema pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+            className="fixed inset-x-0 bottom-0 z-[91] max-h-[88svh] overflow-y-auto rounded-t-3xl border-t border-borde bg-crema pb-[max(1.5rem,env(safe-area-inset-bottom))]"
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-borde/70 bg-crema/95 px-5 py-3.5 backdrop-blur">
               <h2 className="truncate text-sm font-medium text-tinta">{titulo}</h2>
