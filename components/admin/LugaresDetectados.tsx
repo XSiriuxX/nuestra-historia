@@ -12,6 +12,7 @@ import { vibrar } from "@/lib/haptica";
 import Hoja from "./Hoja";
 import { Boton, Campo, Entrada } from "./Campos";
 import type { Lugar, Medio } from "@/lib/types";
+import { buscarRepetido } from "@/lib/nombres";
 
 /**
  * Junta las fotos que traen coordenadas pero no tienen lugar, y propone
@@ -31,6 +32,13 @@ export default function LugaresDetectados({
   const [buscandoNombre, setBuscandoNombre] = useState(false);
 
   const porId = useMemo(() => new Map(medios.map((m) => [m.id, m])), [medios]);
+
+  // Un sitio que ya tienes con ese nombre: mejor enganchar ahí que repetirlo.
+  // Es justo así como salen dos "Ica": nombrando dos grupos distintos igual.
+  const repetido = useMemo(
+    () => buscarRepetido(f.nombre, lugares.map((l) => ({ id: l.id, etiqueta: l.nombre }))),
+    [f.nombre, lugares],
+  );
 
   const grupos = useMemo(() => {
     const sueltas = medios
@@ -56,11 +64,33 @@ export default function LugaresDetectados({
     }
   }
 
+  /** Engancha las fotos del grupo a un lugar que ya existe. */
+  async function engancharA(id: string, nombre: string) {
+    if (!grupo) return;
+    setTrabajando(true);
+    const ok = await actualizarVarias(
+      "media",
+      grupo.puntos.map((p) => p.id),
+      { place_id: id },
+    );
+    setTrabajando(false);
+    if (!ok) return;
+    toast.success(`${grupo.puntos.length} fotos enganchadas a "${nombre}"`);
+    vibrar("exito");
+    setGrupo(null);
+    router.refresh();
+  }
+
   async function crear() {
     if (!grupo) return;
     const sb = supabaseNavegador();
     if (!sb) return toast.error("Falta configurar Supabase");
     if (!f.nombre.trim()) return toast.error("Ponle un nombre al sitio");
+    if (repetido) {
+      return toast.error(`Ya tienes "${repetido.etiqueta}"`, {
+        description: "Engánchalas ahí en vez de crear otro igual.",
+      });
+    }
 
     setTrabajando(true);
     const fechas = grupo.puntos.map((p) => p.fecha).filter(Boolean).sort() as string[];
@@ -217,6 +247,20 @@ export default function LugaresDetectados({
             {grupo?.puntos.length} fotos quedarán enganchadas a él.
             {lugares.length > 0 && " Las fotos cerca de un lugar que ya existe se enganchan solas al subirlas."}
           </p>
+          {repetido && (
+            <button
+              type="button"
+              disabled={trabajando}
+              onClick={() => void engancharA(repetido.id, repetido.etiqueta)}
+              className="w-full rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 text-left text-sm text-tinta active:bg-oro/20 disabled:opacity-60"
+            >
+              <span className="block font-medium">Ya tienes «{repetido.etiqueta}»</span>
+              <span className="mt-0.5 block text-[11px] text-tinta-suave">
+                Engancha estas {grupo?.puntos.length} fotos ahí en vez de crear otro igual.
+              </span>
+            </button>
+          )}
+
           <Boton cargando={trabajando}>Crear el lugar</Boton>
         </form>
       </Hoja>

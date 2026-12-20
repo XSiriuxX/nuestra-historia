@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import BuscadorLugar from "./BuscadorLugar";
 import VerLaApp from "./VerLaApp";
+import { buscarRepetido } from "@/lib/nombres";
 import { toast } from "sonner";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { Area, Boton, Campo, Entrada, Lista } from "./Campos";
@@ -105,10 +106,12 @@ export default function Panel({
       </div>
 
       <div className="px-6">
-        {pestana === "Momento" && <FormMomento lugares={lugares} canciones={canciones} />}
+        {pestana === "Momento" && (
+          <FormMomento lugares={lugares} canciones={canciones} momentos={momentos} />
+        )}
         {pestana === "Fotos" && <SubidaMedios momentos={momentos} lugares={lugares} />}
         {pestana === "Canción" && <FormCancion nombreA={nombreA} nombreB={nombreB} />}
-        {pestana === "Lugar" && <FormLugar />}
+        {pestana === "Lugar" && <FormLugar lugares={lugares} />}
         {pestana === "Carta" && <FormCarta nombreA={nombreA} nombreB={nombreB} />}
       </div>
     </div>
@@ -151,10 +154,22 @@ const MOMENTO_VACIO = {
   destacado: false,
 };
 
-function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Cancion[] }) {
+function FormMomento({
+  lugares,
+  canciones,
+  momentos,
+}: {
+  lugares: Lugar[];
+  canciones: Cancion[];
+  momentos: Momento[];
+}) {
   const { cargando, guardar } = useGuardar();
   const [f, setF] = useState(MOMENTO_VACIO);
   const [fotos, setFotos] = useState<string[]>([]);
+  const repetido = buscarRepetido(
+    f.titulo,
+    momentos.map((m) => ({ id: m.id, etiqueta: m.titulo })),
+  );
   const [eligiendo, setEligiendo] = useState(false);
 
   return (
@@ -264,7 +279,16 @@ function FormMomento({ lugares, canciones }: { lugares: Lugar[]; canciones: Canc
         Destacado
       </label>
 
-      <Boton cargando={cargando}>Guardar momento</Boton>
+      {repetido && (
+        <p className="rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 text-sm text-tinta">
+          Ya existe «{repetido.etiqueta}». Elígelo donde haga falta en vez de crear otro igual:
+          si no, acabas con el mismo momento dos veces.
+        </p>
+      )}
+
+      <Boton cargando={cargando} disabled={Boolean(repetido)}>
+        Guardar momento
+      </Boton>
     </form>
   );
 }
@@ -364,9 +388,13 @@ const LUGAR_VACIO = {
   nota: "",
 };
 
-function FormLugar() {
+function FormLugar({ lugares }: { lugares: Lugar[] }) {
   const { cargando, guardar } = useGuardar();
   const [f, setF] = useState(LUGAR_VACIO);
+  const repetido = buscarRepetido(
+    f.nombre,
+    lugares.map((l) => ({ id: l.id, etiqueta: l.nombre })),
+  );
 
   return (
     <form
@@ -448,7 +476,16 @@ function FormLugar() {
         Ya hemos estado aquí
       </label>
 
-      <Boton cargando={cargando}>Guardar lugar</Boton>
+      {repetido && (
+        <p className="rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 text-sm text-tinta">
+          Ya existe «{repetido.etiqueta}». Elígelo donde haga falta en vez de crear otro igual:
+          si no, acabas con el mismo sitio en el mapa dos veces.
+        </p>
+      )}
+
+      <Boton cargando={cargando} disabled={Boolean(repetido)}>
+        Guardar lugar
+      </Boton>
     </form>
   );
 }

@@ -9,6 +9,7 @@ import { Boton, Campo, Entrada, Lista } from "./Campos";
 import { supabaseNavegador } from "@/lib/supabase/client";
 import { vibrar } from "@/lib/haptica";
 import { ETIQUETA_TIPO, type TipoMomento } from "@/lib/types";
+import { buscarRepetido } from "@/lib/nombres";
 
 const NUEVO = "__nuevo__";
 
@@ -57,11 +58,18 @@ export default function ListaConCrear({
   });
 
   const todas = [...opciones, ...nuevas];
+  // Si ya existe uno que se llama igual, mejor usar ese que crear otro
+  const repetido = buscarRepetido(f.nombre, todas);
 
   async function crear() {
     const sb = supabaseNavegador();
     if (!sb) return toast.error("Falta configurar Supabase");
     if (!f.nombre.trim()) return toast.error("Hace falta un nombre");
+    if (repetido) {
+      return toast.error(`Ya existe "${repetido.etiqueta}"`, {
+        description: "Úsalo en vez de crear otro igual.",
+      });
+    }
 
     let fila: Record<string, unknown>;
     let etiquetaNueva: string;
@@ -225,6 +233,23 @@ export default function ListaConCrear({
                 ))}
               </Lista>
             </Campo>
+          )}
+
+          {repetido && (
+            <button
+              type="button"
+              onClick={() => {
+                alCambiar(repetido.id);
+                setAbierta(false);
+                toast.success(`Usando "${repetido.etiqueta}"`);
+              }}
+              className="w-full rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 text-left text-sm text-tinta active:bg-oro/20"
+            >
+              <span className="block font-medium">Ya existe «{repetido.etiqueta}»</span>
+              <span className="mt-0.5 block text-[11px] text-tinta-suave">
+                Tócalo para usar ese y no crear uno repetido.
+              </span>
+            </button>
           )}
 
           <Boton cargando={creando}>Crear y elegirlo</Boton>
