@@ -5,6 +5,7 @@ import {
   getConteos,
   getFotoDelDia,
   getHoyHaceAnios,
+  getLugares,
   getMedios,
   getMomentos,
 } from "@/lib/datos";
@@ -18,9 +19,12 @@ import {
 } from "@/lib/fechas";
 import { PAREJA } from "@/lib/pareja";
 import type { Medio } from "@/lib/types";
+import { kilometrosDeLaRuta } from "@/lib/geo";
 import Contador from "@/components/Contador";
 import Intro from "@/components/Intro";
 import Portada from "@/components/Portada";
+import Petalos from "@/components/Petalos";
+import Cuentas, { type Cuenta } from "@/components/Cuentas";
 import Secreto from "@/components/Secreto";
 import Revelar from "@/components/Revelar";
 import Baraja from "@/components/Baraja";
@@ -31,12 +35,13 @@ import Pagina from "@/components/Pagina";
 export const dynamic = "force-dynamic";
 
 export default async function Inicio() {
-  const [ajustes, fotoDia, hoyHace, momentos, medios, conteos] = await Promise.all([
+  const [ajustes, fotoDia, hoyHace, momentos, medios, lugares, conteos] = await Promise.all([
     getAjustes(),
     getFotoDelDia(),
     getHoyHaceAnios(),
     getMomentos(),
     getMedios(),
+    getLugares(),
     getConteos(),
   ]);
 
@@ -50,12 +55,62 @@ export default async function Inicio() {
   const hoyEsHito = hitoDeHoy(ajustes.fecha_inicio);
   const siguiente = proximoHito(ajustes.fecha_inicio);
   const titulo = `${ajustes.nombre_a} & ${ajustes.nombre_b}`;
-  const portada = ajustes.foto_portada ?? fotoDia?.url ?? null;
+  // El día de un hito la portada vuelve a la foto más antigua que haya
+  const masAntigua = [...medios]
+    .filter((m) => m.tipo !== "video" && m.fecha)
+    .sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""))[0];
+  const portada = hoyEsHito
+    ? (masAntigua?.url ?? ajustes.foto_portada ?? fotoDia?.url ?? null)
+    : (ajustes.foto_portada ?? fotoDia?.url ?? null);
+
+  const km = kilometrosDeLaRuta(lugares);
+  const cuentas: Cuenta[] = [
+    {
+      valor: dias,
+      unidad: "amaneceres",
+      nota: "Los que han salido desde que estamos juntos.",
+    },
+    {
+      valor: Math.floor(dias / 29.53),
+      unidad: "lunas llenas",
+      nota: "Las que nos han pillado por el camino.",
+    },
+    ...(km > 0
+      ? [
+          {
+            valor: km,
+            unidad: "kilómetros",
+            nota: "Lo que suman nuestros viajes, uno detrás de otro.",
+          },
+        ]
+      : []),
+    { valor: conteos.medios, unidad: "recuerdos guardados", nota: "Y los que faltan por subir." },
+    ...(conteos.lugares > 0
+      ? [
+          {
+            valor: conteos.lugares,
+            unidad: "sitios nuestros",
+            nota: "Los que ya tienen un recuerdo puesto.",
+          },
+        ]
+      : []),
+    ...(conteos.momentos > 0
+      ? [
+          {
+            valor: conteos.momentos,
+            unidad: "momentos contados",
+            nota: "Los que nos hemos parado a escribir.",
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Pagina>
       <>
         <Intro titulo={titulo} dias={dias} />
+
+        {hoyEsHito && <Petalos />}
 
         <Portada src={portada} titulo={titulo} desde={fechaBonita(ajustes.fecha_inicio)} />
 
@@ -155,6 +210,10 @@ export default async function Inicio() {
               </Revelar>
             ))}
           </div>
+        </section>
+
+        <section className="mt-10 px-6">
+          <Cuentas cuentas={cuentas} />
         </section>
 
         <section className="mt-10">

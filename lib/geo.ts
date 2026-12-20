@@ -75,3 +75,21 @@ export async function nombrarCoordenadas(
     return null;
   }
 }
+
+/** Kilómetros que suman los lugares visitados, uno detrás de otro por fecha. */
+export function kilometrosDeLaRuta(lugares: Lugar[]): number {
+  const ruta = lugares
+    .filter((l) => l.visitado && Number.isFinite(Number(l.lat)) && Number.isFinite(Number(l.lng)))
+    .sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""));
+
+  let metros = 0;
+  for (let i = 1; i < ruta.length; i++) {
+    metros += distancia(
+      Number(ruta[i - 1].lat),
+      Number(ruta[i - 1].lng),
+      Number(ruta[i].lat),
+      Number(ruta[i].lng),
+    );
+  }
+  return Math.round(metros / 1000);
+}
