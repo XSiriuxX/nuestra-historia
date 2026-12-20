@@ -1,4 +1,5 @@
 import Cabecera from "@/components/Cabecera";
+import FondoDisco from "@/components/FondoDisco";
 import TarjetaCancion from "@/components/TarjetaCancion";
 import Vacio from "@/components/Vacio";
 import Revelar from "@/components/Revelar";
@@ -20,6 +21,8 @@ export default async function PaginaCanciones() {
   return (
     <Pagina>
       <>
+        <FondoDisco />
+
         <Cabecera
           sobretitulo="nuestra banda sonora"
           titulo="Canciones"

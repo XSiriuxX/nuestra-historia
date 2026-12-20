@@ -19,7 +19,8 @@ const esActiva = (href: string, ruta: string | null) =>
 
 export default function Navegacion() {
   const ruta = usePathname();
-  if (ruta?.startsWith("/admin")) return null;
+  // El resumen del año va a pantalla completa, sin nada encima
+  if (ruta?.startsWith("/admin") || ruta === "/nuestro-ano") return null;
 
   // Para saber si el contenido tiene que salir hacia la izquierda o la derecha
   const indiceActual = PESTANAS.findIndex((p) => esActiva(p.href, ruta));

@@ -1,5 +1,5 @@
 import Link from "@/components/Enlace";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import {
   getAjustes,
   getConteos,
@@ -214,6 +214,22 @@ export default async function Inicio() {
 
         <section className="mt-10 px-6">
           <Cuentas cuentas={cuentas} />
+        </section>
+
+        <section className="mt-4 px-6">
+          <Link
+            href="/nuestro-ano"
+            direccion="adelante"
+            className="flex items-center gap-3 rounded-2xl border border-rosa/40 bg-rosa-suave/40 px-5 py-4 active:scale-[0.99]"
+          >
+            <Sparkles size={17} className="shrink-0 text-rosa-profundo" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-tinta">Nuestro año</span>
+              <span className="block text-xs text-tinta-suave">
+                El resumen del año, a pantalla completa
+              </span>
+            </span>
+          </Link>
         </section>
 
         <section className="mt-10">

@@ -96,6 +96,68 @@ export default function Mapa({
       new maplibregl.Marker({ element: punto }).setLngLat(sitio).addTo(m);
     });
 
+    // La ruta cronológica se va trazando sola, y un punto la recorre
+    if (conSitio.length > 1) {
+      const ruta = [...conSitio].sort((a, b) => (a.fecha ?? "").localeCompare(b.fecha ?? ""));
+      const puntos = ruta.map((l) => coords(l)!);
+
+      m.once("load", () => {
+        m.addSource("ruta", {
+          type: "geojson",
+          data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: [puntos[0]] } },
+        });
+        m.addLayer({
+          id: "ruta",
+          type: "line",
+          source: "ruta",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": "#d98fa0", "line-width": 2.4, "line-opacity": 0.9 },
+        });
+
+        const viajero = document.createElement("span");
+        viajero.className =
+          "block size-3 rounded-full bg-[#c2607a] ring-4 ring-[#f3c6ce] transition-opacity duration-500";
+        const marcaViajera = new maplibregl.Marker({ element: viajero })
+          .setLngLat(puntos[0])
+          .addTo(m);
+
+        const DURACION = 900; // por tramo
+        let tramo = 0;
+        let inicio = performance.now();
+        const trazadas: [number, number][] = [puntos[0]];
+
+        const paso = (ahora: number) => {
+          if (!mapa.current) return;
+          const t = Math.min(1, (ahora - inicio) / DURACION);
+          const a = puntos[tramo];
+          const b2 = puntos[tramo + 1];
+          const aqui: [number, number] = [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t];
+
+          marcaViajera.setLngLat(aqui);
+          const fuente = m.getSource("ruta") as maplibregl.GeoJSONSource | undefined;
+          fuente?.setData({
+            type: "Feature",
+            properties: {},
+            geometry: { type: "LineString", coordinates: [...trazadas, aqui] },
+          });
+
+          if (t < 1) {
+            requestAnimationFrame(paso);
+            return;
+          }
+          trazadas.push(b2);
+          tramo += 1;
+          if (tramo < puntos.length - 1) {
+            inicio = ahora;
+            requestAnimationFrame(paso);
+          } else {
+            viajero.style.opacity = "0";
+          }
+        };
+        requestAnimationFrame(paso);
+      });
+    }
+
     if (base.length > 1) {
       const limites = new maplibregl.LngLatBounds();
       base.forEach((l) => limites.extend(coords(l)!));
