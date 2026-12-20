@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useTransform } from "motion/react";
 import { Lock } from "lucide-react";
 import { parseISO } from "date-fns";
 import type { Carta } from "@/lib/types";
 import { fechaBonita } from "@/lib/fechas";
 import { vibrar } from "@/lib/haptica";
+import TextoManuscrito from "./TextoManuscrito";
 
 function restante(hasta: Date) {
   const ms = hasta.getTime() - Date.now();
@@ -52,10 +53,17 @@ function CuentaAtras({ hasta }: { hasta: Date }) {
   );
 }
 
+/** Cuánto hay que tirar de la solapa para que el sobre se dé por abierto. */
+const TIRON = 38;
+
 export default function TarjetaCarta({ carta }: { carta: Carta }) {
   const [abierta, setAbierta] = useState(false);
   const fecha = parseISO(carta.abrir_el);
   const bloqueada = fecha.getTime() > Date.now();
+
+  // Mientras arrastras la solapa, el giro sigue al dedo
+  const tiron = useMotionValue(0);
+  const giroTiron = useTransform(tiron, [0, 90], [0, -120]);
 
   function alternar() {
     if (bloqueada) return;
@@ -70,18 +78,32 @@ export default function TarjetaCarta({ carta }: { carta: Carta }) {
         className={`tarjeta relative overflow-hidden ${bloqueada ? "bg-arena/60" : ""}`}
         aria-label={carta.titulo}
       >
-        {/* La solapa del sobre */}
+        {/* La solapa: se abre tirando de ella hacia abajo, como una de verdad */}
         <motion.span
           aria-hidden
           initial={false}
-          animate={{ rotateX: abierta ? -172 : 0 }}
+          drag={!bloqueada && !abierta ? "y" : false}
+          dragConstraints={{ top: 0, bottom: 90 }}
+          dragElastic={0.18}
+          dragSnapToOrigin
+          onDragEnd={(_, info) => {
+            if (info.offset.y > TIRON || info.velocity.y > 420) {
+              vibrar("exito");
+              setAbierta(true);
+            }
+          }}
+          animate={abierta ? { rotateX: -172 } : { rotateX: 0 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           style={{
+            y: abierta ? 0 : tiron,
+            rotateX: abierta ? undefined : giroTiron,
             transformOrigin: "top center",
             transformStyle: "preserve-3d",
             clipPath: "polygon(0 0, 100% 0, 50% 100%)",
           }}
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-rosa-suave"
+          className={`absolute inset-x-0 top-0 z-20 h-24 bg-rosa-suave ${
+            !bloqueada && !abierta ? "gesto-propio cursor-grab active:cursor-grabbing" : "pointer-events-none"
+          }`}
         />
 
         {/* El lacre */}
@@ -120,7 +142,7 @@ export default function TarjetaCarta({ carta }: { carta: Carta }) {
               </>
             ) : (
               <span className="mt-2 block text-xs text-tinta-suave">
-                {abierta ? "Toca para cerrar" : "Ya se puede abrir · toca el sobre"}
+                {abierta ? "Toca para cerrar" : "Ya se puede abrir · tira de la solapa"}
               </span>
             )}
           </span>
@@ -141,12 +163,18 @@ export default function TarjetaCarta({ carta }: { carta: Carta }) {
                 transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="papel mx-4 mb-5 rounded-2xl border border-borde px-5 py-6"
               >
-                <p className="manuscrita whitespace-pre-line text-[1.3rem] leading-[1.7] text-tinta">
-                  {carta.cuerpo}
-                </p>
-                <p className="manuscrita mt-5 text-right text-2xl text-rosa-profundo">
+                <TextoManuscrito
+                  texto={carta.cuerpo}
+                  className="manuscrita text-[1.3rem] leading-[1.7] text-tinta"
+                />
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.8, duration: 0.7 }}
+                  className="manuscrita mt-5 text-right text-2xl text-rosa-profundo"
+                >
                   {carta.de}
-                </p>
+                </motion.p>
               </motion.div>
             </motion.div>
           )}
