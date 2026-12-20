@@ -175,6 +175,21 @@ body::before {
    En Safari hay que repetir la propiedad con prefijo y con los
    valores escritos a mano: ahí dentro no resuelve las variables.
    --------------------------------------------------------------- */
+/* Motion pone su propio touch-action en lo que se arrastra (pan-y para el
+   eje x), y con eso iOS se queda el gesto para desplazar la página a la vez
+   que la tarjeta se mueve. Esta clase lo pisa: mientras el dedo esté encima
+   de la carta de arriba, el gesto es nuestro y de nadie más. */
+.gesto-propio {
+  touch-action: none !important;
+}
+
+/* En iOS, un gesto horizontal sobre la página dispara el deslizamiento de
+   atrás/adelante del navegador, que arrastra la web entera y se ve como si
+   todo se moviera. Esto le dice que aquí no hay nada que deslizar. */
+html {
+  overscroll-behavior-x: none;
+}
+
 @utility vidrio {
   background: color-mix(in srgb, var(--marfil) 62%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(185%);

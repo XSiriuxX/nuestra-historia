@@ -106,9 +106,10 @@ function Tarjeta({
 }) {
   const router = useRouter();
   const x = useMotionValue(0);
-  // Al soltar, la tarjeta vuelve sola al centro, así que para cuando llega el
-  // clic la posición ya es 0 y parecía un toque: se navegaba al arrastrar.
-  const arrastrando = useRef(false);
+  // Motion dispara onTap también cuando el gesto fue un arrastre, así que
+  // se lleva la cuenta a mano: cada gesto empieza en falso y solo un
+  // arrastre de verdad lo pone en cierto.
+  const hubeArrastrado = useRef(false);
   const giro = useTransform(x, [-220, 0, 220], [-14, 0, 14]);
   const tenue = useTransform(x, [-220, -60, 0, 60, 220], [0, 1, 1, 1, 0]);
   const arrastrable = posicion === 0 && !quieto;
@@ -119,7 +120,12 @@ function Tarjeta({
       dragSnapToOrigin
       dragElastic={0.5}
       dragConstraints={{ left: 0, right: 0 }}
-      style={{ x, rotate: giro, opacity: tenue, zIndex: 10 - posicion, touchAction: "pan-y" }}
+      style={{
+        x,
+        rotate: giro,
+        opacity: tenue,
+        zIndex: 10 - posicion,
+      }}
       initial={{ scale: 0.92, y: 14, opacity: 0 }}
       animate={{
         scale: 1 - posicion * 0.04,
@@ -133,26 +139,26 @@ function Tarjeta({
         opacity: 0,
         transition: { duration: 0.28 },
       }}
+      onPointerDown={() => {
+        hubeArrastrado.current = false;
+      }}
       onDragStart={() => {
-        arrastrando.current = true;
+        hubeArrastrado.current = true;
       }}
       onDragEnd={(_, info) => {
         if (Math.abs(info.offset.x) > UMBRAL || Math.abs(info.velocity.x) > 480) {
           vibrar("toque");
           alSalir();
         }
-        // el clic llega justo después de soltar; se ignora ese
-        window.setTimeout(() => {
-          arrastrando.current = false;
-        }, 80);
       }}
-      onClick={() => {
-        if (arrastrando.current || Math.abs(x.get()) > 6) return;
+      onTap={() => {
+        if (!arrastrable || hubeArrastrado.current) return;
         vibrar("toque");
         document.documentElement.dataset.dir = "adelante";
         router.push(`/momento/${carta.momento.id}`);
       }}
-      className="tarjeta absolute inset-0 overflow-hidden"
+      data-arriba={arrastrable || undefined}
+      className={`tarjeta absolute inset-0 overflow-hidden ${arrastrable ? "gesto-propio" : ""}`}
     >
       {carta.portada ? (
         <Foto
