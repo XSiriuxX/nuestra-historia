@@ -188,6 +188,13 @@ body::before {
    todo se moviera. Esto le dice que aquí no hay nada que deslizar. */
 html {
   overscroll-behavior-x: none;
+  /* Una tarjeta que sale volando hacia los lados se sale de la pantalla, y
+     eso ensancha el documento: Safari lo deja mover de lado y el resultado
+     se ve como si la web hiciera zoom. Con `clip` se recorta y no hay nada
+     que mover.
+     Importante que sea `clip` y no `hidden`: `hidden` crearía un contenedor
+     de desplazamiento y dejaría de funcionar el apilado pegajoso de Historia. */
+  overflow-x: clip;
 }
 
 @utility vidrio {

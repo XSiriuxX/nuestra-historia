@@ -48,8 +48,11 @@ export default function Baraja({
 
   if (mazo.length === 0) return null;
 
+  // overflow-x-clip recorta la tarjeta que sale volando justo en el borde de
+  // la pantalla, para que no ensanche la página. `clip` y no `hidden`: hidden
+  // crearía un contenedor de desplazamiento y rompería cosas de alrededor.
   return (
-    <section className="px-6">
+    <section className="overflow-x-clip px-6">
       <h2 className="capitular pb-3 text-tinta-suave">El montón de recuerdos</h2>
 
       <div className="relative h-[310px] select-none">
